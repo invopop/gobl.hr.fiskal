@@ -17,9 +17,6 @@ issue_time: "20:27:53"
 currency: "EUR"
 tax:
   prices_include: VAT
-  ext:
-    hr-fiskal-premises: "SHOP1"
-    hr-fiskal-device: "1"
 
 supplier:
   name: "Invopop d.o.o."
@@ -28,6 +25,8 @@ supplier:
     code: "80432461483"
   ext:
     hr-fiskal-vat-status: "registered"
+    hr-fiskal-premises: "SHOP1"
+    hr-fiskal-device: "1"
   people:
     - key: operator
       name:

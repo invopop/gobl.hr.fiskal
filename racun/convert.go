@@ -5,10 +5,10 @@
 // takes, so the conversion does not check their format again. The Invoice
 // takes the issuer's OIB, the issue date and time, the number with the
 // business premises and device labels, the numbering scope, whether the
-// issuer is registered for VAT, the VAT breakdown, the total, the payment
-// method, the operator's OIB and the buyer's OIB from the invoice. An
-// invoice in another currency is converted to euros first, with its
-// exchange rate.
+// issuer is registered for VAT (all from the supplier), the VAT breakdown,
+// the total, the payment method, the operator's OIB and the buyer's OIB
+// from the invoice. An invoice in another currency is converted to euros
+// first, with its exchange rate.
 
 package racun
 
@@ -82,10 +82,9 @@ func FromInvoice(inv *bill.Invoice, key crypto.Signer) (*Invoice, error) {
 	r.IssuerOIB = fiskal.PartyOIB(inv.Supplier).String()
 	issuedAt := issueTime(inv)
 	r.IssuedAt = formatDateTime(issuedAt, "T")
-	ext := inv.Tax.Ext
 	r.Number = number(inv)
 	r.SequenceScope = SequencePremises
-	if ext.Get(fiskal.ExtKeySequenceScope) == fiskal.SequenceDevice {
+	if inv.Supplier.Ext.Get(fiskal.ExtKeySequenceScope) == fiskal.SequenceDevice {
 		r.SequenceScope = SequenceDevice
 	}
 	r.InVATSystem = fiskal.RegisteredForVAT(inv.Supplier)
@@ -224,12 +223,13 @@ func issueTime(inv *bill.Invoice) cal.DateTime {
 
 // number is the invoice number: the GOBL invoice code, which the addon
 // requires to be the bare sequential number, and the business premises and
-// device labels.
+// device labels of the supplier.
 func number(inv *bill.Invoice) *Number {
+	ext := inv.Supplier.Ext
 	return &Number{
 		Sequential: inv.Code.String(),
-		Premises:   inv.Tax.Ext.Get(fiskal.ExtKeyPremises).String(),
-		Device:     inv.Tax.Ext.Get(fiskal.ExtKeyDevice).String(),
+		Premises:   ext.Get(fiskal.ExtKeyPremises).String(),
+		Device:     ext.Get(fiskal.ExtKeyDevice).String(),
 	}
 }
 

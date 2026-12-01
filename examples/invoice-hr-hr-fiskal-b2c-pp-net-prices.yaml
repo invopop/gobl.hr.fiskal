@@ -11,10 +11,6 @@ code: "1457"
 issue_date: "2026-11-06"
 issue_time: "16:07:00"
 currency: "EUR"
-tax:
-  ext:
-    hr-fiskal-premises: "SHOP1"
-    hr-fiskal-device: "1"
 
 supplier:
   name: "Invopop d.o.o."
@@ -23,6 +19,8 @@ supplier:
     code: "80432461483"
   ext:
     hr-fiskal-vat-status: "registered"
+    hr-fiskal-premises: "SHOP1"
+    hr-fiskal-device: "1"
   people:
     - key: operator
       name:

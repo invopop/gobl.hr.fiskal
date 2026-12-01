@@ -255,7 +255,7 @@ func TestExemptCents(t *testing.T) {
 func TestAddonExtensions(t *testing.T) {
 	key := testKey(t)
 	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
-	inv.Tax.Ext = inv.Tax.Ext.Set(fiskal.ExtKeySequenceScope, fiskal.SequenceDevice)
+	inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeySequenceScope, fiskal.SequenceDevice)
 	notRegistered(inv)
 	r, err := FromInvoice(inv, key)
 	require.NoError(t, err)
