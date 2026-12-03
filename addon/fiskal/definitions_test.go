@@ -34,6 +34,7 @@ func TestExtensionUsage(t *testing.T) {
 		fiskal.ExtKeyDevice:        bill.ShortSchemaTax,
 		fiskal.ExtKeySequenceScope: bill.ShortSchemaTax,
 		fiskal.ExtKeyPP:            tax.ShortSchemaCombo,
+		fiskal.ExtKeyTaxCategory:   bill.ShortSchemaCharge,
 		fiskal.ExtKeyVATStatus:     org.ShortSchemaParty,
 	}
 	for key, schema := range want {

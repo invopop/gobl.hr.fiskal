@@ -175,3 +175,34 @@ func ppStatesPrice(val any) bool {
 	pp := taxes.Get(hr.TaxCategoryPP)
 	return pp == nil || pp.Ext.Has(ExtKeyPP)
 }
+
+// IsConsumptionTax reports whether a charge is the consumption tax (PP,
+// Pnp): a charge labelled PP in ExtKeyTaxCategory. The addon rules give it
+// no taxes, a percent and a base.
+func IsConsumptionTax(c *bill.Charge) bool {
+	return c != nil && c.Ext.Get(ExtKeyTaxCategory) == TaxLabelPP
+}
+
+func chargeIsConsumptionTax(val any) bool {
+	c, ok := val.(*bill.Charge)
+	return ok && IsConsumptionTax(c)
+}
+
+// chargesHaveOnePPPerRate is true when no two consumption tax charges have
+// the same percent.
+func chargesHaveOnePPPerRate(val any) bool {
+	cs, _ := val.([]*bill.Charge)
+	var seen []num.Percentage
+	for _, c := range cs {
+		if !IsConsumptionTax(c) || c.Percent == nil {
+			continue
+		}
+		for _, p := range seen {
+			if p.Equals(*c.Percent) {
+				return false
+			}
+		}
+		seen = append(seen, *c.Percent)
+	}
+	return true
+}

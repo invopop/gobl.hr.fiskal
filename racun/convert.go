@@ -91,6 +91,7 @@ func FromInvoice(inv *bill.Invoice, key crypto.Signer) (*Invoice, error) {
 	r.InVATSystem = fiskal.RegisteredForVAT(inv.Supplier)
 	addTaxes(r, inv)
 	addConsumptionTax(r, inv)
+	addConsumptionTaxCharges(r, inv)
 	addFees(r, inv)
 	if !r.InVATSystem {
 		dropVATBreakdown(r)
@@ -194,6 +195,23 @@ func addConsumptionTax(r *Invoice, inv *bill.Invoice) {
 			Base:   amount(rate.Base),
 			Amount: amount(rate.Amount),
 		})
+	}
+}
+
+// addConsumptionTaxCharges adds the consumption tax charges (Pnp), each as
+// one entry with its rate, base and amount. The addon rules give each one a
+// percent and a base, and allow one for each rate. PP is not part of the
+// VAT base, so the charges are in no VAT breakdown. An issuer outside the
+// VAT system pays PP too, so dropVATBreakdown keeps them.
+func addConsumptionTaxCharges(r *Invoice, inv *bill.Invoice) {
+	for _, c := range inv.Charges {
+		if fiskal.IsConsumptionTax(c) {
+			r.ConsumptionTax = append(r.ConsumptionTax, &Tax{
+				Rate:   percent(*c.Percent),
+				Base:   amount(*c.Base),
+				Amount: amount(c.Amount),
+			})
+		}
 	}
 }
 

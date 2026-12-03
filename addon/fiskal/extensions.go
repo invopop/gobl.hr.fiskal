@@ -10,8 +10,9 @@ import (
 )
 
 // Extension keys. All are set on the invoice tax (bill/tax), except
-// ExtKeyPP, which is set on a tax combo, and ExtKeyVATStatus, which is set
-// on the supplier. Each definition's Usage says so.
+// ExtKeyPP, which is set on a tax combo, ExtKeyTaxCategory, which is set on
+// a charge, and ExtKeyVATStatus, which is set on the supplier. Each
+// definition's Usage says so.
 const (
 	// ExtKeyPremises is the business premises label registered in
 	// ePorezna (OznPosPr).
@@ -28,6 +29,12 @@ const (
 	// ExtKeyPP says whether the price of a line includes its consumption
 	// tax (PP).
 	ExtKeyPP cbc.Key = "hr-fiskal-pp"
+
+	// ExtKeyTaxCategory names the tax a charge without taxes carries, such
+	// as the consumption tax (PP, Pnp). The hr-eracun-v1 addon labels the
+	// same charge with its own key, hr-eracun-tax-category: each addon
+	// declares its codes, not the hr regime.
+	ExtKeyTaxCategory cbc.Key = "hr-fiskal-tax-category"
 
 	// ExtKeyVATStatus says whether the supplier is registered for VAT
 	// (USustPdv).
@@ -55,6 +62,14 @@ const (
 	PPIncludedInPrice cbc.Code = "included-in-price"
 	// PPExcludedFromPrice marks a price without PP, which is added on top.
 	PPExcludedFromPrice cbc.Code = "excluded-from-price"
+)
+
+// Taxes a charge can carry (ExtKeyTaxCategory)
+const (
+	// TaxLabelPP marks a charge as the consumption tax (porez na potrošnju,
+	// Pnp). The hr regime's tax category of the same code, hr.TaxCategoryPP,
+	// is a tax of a line, which this addon refuses.
+	TaxLabelPP cbc.Code = "PP"
 )
 
 // Sequence scopes (OznSlijed)
@@ -152,6 +167,31 @@ var extensions = []*cbc.Definition{
 			{Code: PPExcludedFromPrice, Name: i18n.String{
 				i18n.EN: "The price does not include PP",
 				i18n.HR: "Cijena ne uključuje porez na potrošnju",
+			}},
+		},
+	},
+	{
+		Key:   ExtKeyTaxCategory,
+		Usage: usageIn(bill.ShortSchemaCharge),
+		Name: i18n.String{
+			i18n.EN: "Croatia Fiskal: Tax Category",
+			i18n.HR: "Hrvatska fiskalizacija: Vrsta poreza",
+		},
+		Desc: i18n.String{
+			i18n.EN: here.Doc(`
+				The tax a charge on the whole invoice carries, set on a charge
+				without taxes. PP is the consumption tax (porez na potrošnju) on
+				drinks served in catering: the charge gives the municipality's
+				rate as its percent, from 0 to 3 %, and the amount without VAT of
+				the drinks as its base, and GOBL works out its amount. CIS
+				receives it as the consumption tax (Pnp). A charge without taxes
+				and without this extension is a fee (Naknade).
+			`),
+		},
+		Values: []*cbc.Definition{
+			{Code: TaxLabelPP, Name: i18n.String{
+				i18n.EN: "Consumption tax",
+				i18n.HR: "Porez na potrošnju",
 			}},
 		},
 	},

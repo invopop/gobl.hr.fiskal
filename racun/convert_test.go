@@ -364,6 +364,92 @@ func TestSmallTaxpayerConsumptionTax(t *testing.T) {
 	assert.Equal(t, "6.44", r.Total)
 }
 
+// ppCharge is the consumption tax as a charge on the whole invoice: rate
+// percent on base, the amount without VAT of the drinks it taxes.
+func ppCharge(base string, percent num.Percentage) *bill.Charge {
+	b, err := num.AmountFromString(base)
+	if err != nil {
+		panic(err)
+	}
+	return &bill.Charge{
+		Reason:  "Porez na potrošnju",
+		Base:    &b,
+		Percent: &percent,
+		Ext:     tax.ExtensionsOf(cbc.CodeMap{fiskal.ExtKeyTaxCategory: fiskal.TaxLabelPP}),
+	}
+}
+
+// drinksWithPPCharge makes the invoice two drinks with VAT, as a bar
+// receipt: 2 × 4.00 on the menu, which includes VAT and a 3 % PP, so a net
+// price of 4.00 / 1.28, and PP as a charge on their net amount.
+func drinksWithPPCharge(inv *bill.Invoice, vat *tax.Combo) {
+	inv.Tax.PricesInclude = ""
+	inv.Lines = []*bill.Line{{
+		Quantity: num.MakeAmount(2, 0),
+		Item:     &org.Item{Name: "Pelinkovac 0,03 l", Price: num.NewAmount(3125, 3)},
+		Taxes:    tax.Set{vat},
+	}}
+	inv.Charges = []*bill.Charge{ppCharge("6.25", num.MakePercentage(3, 2))}
+}
+
+// The consumption tax charge goes to Pnp, apart from VAT, and the total
+// holds both taxes, as on a real receipt of a Trogir bar (Feb 2025): CIS
+// checks that the total is the VAT bases, VAT and PP (check v166).
+func TestConsumptionTaxCharge(t *testing.T) {
+	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	assert.Equal(t, []*Tax{{Rate: "25.00", Base: "6.25", Amount: "1.56"}}, r.VAT)
+	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "6.25", Amount: "0.19"}}, r.ConsumptionTax)
+	assert.Empty(t, r.Fees)
+	assert.Empty(t, r.VATExemptAmount)
+	assert.Empty(t, r.NotSubjectAmount)
+	assert.Equal(t, "8.00", r.Total)
+}
+
+// Each rate is its own Pnp entry, next to a fee, which stays a fee.
+func TestConsumptionTaxChargesAtTwoRates(t *testing.T) {
+	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
+	inv.Charges = []*bill.Charge{
+		ppCharge("4.00", num.MakePercentage(3, 2)),
+		{Amount: num.MakeAmount(20, 2), Reason: "Povratna naknada"},
+		ppCharge("2.00", num.MakePercentage(15, 3)),
+	}
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	assert.Equal(t, []*Tax{
+		{Rate: "3.00", Base: "4.00", Amount: "0.12"},
+		{Rate: "1.50", Base: "2.00", Amount: "0.03"},
+	}, r.ConsumptionTax)
+	assert.Equal(t, []*Fee{{Name: "Povratna naknada", Amount: "0.20"}}, r.Fees)
+	assert.Equal(t, []*Tax{{Rate: "25.00", Base: "6.25", Amount: "1.56"}}, r.VAT)
+	assert.Equal(t, "8.16", r.Total) // 6.25 + 1.5625 + 0.12 + 0.03 + 0.20
+}
+
+// An issuer not registered for VAT pays the consumption tax too, so CIS
+// gets the PP charge without the VAT breakdown, as with the PP tax.
+func TestSmallTaxpayerConsumptionTaxCharge(t *testing.T) {
+	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	notRegistered(inv)
+	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Key: tax.KeyExempt})
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	assert.False(t, r.InVATSystem)
+	assert.Empty(t, r.VAT)
+	assert.Empty(t, r.VATExemptAmount)
+	assert.Empty(t, r.Fees)
+	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "6.25", Amount: "0.19"}}, r.ConsumptionTax)
+	assert.Equal(t, "6.44", r.Total)
+}
+
 // A charge without taxes, such as a bottle deposit, is a fee (Naknada): it
 // adds to the total, and to no tax breakdown.
 func TestFees(t *testing.T) {
