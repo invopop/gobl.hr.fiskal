@@ -424,6 +424,7 @@ func TestConsumptionTaxChargeInAnotherCurrency(t *testing.T) {
 	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "5.00", Amount: "0.15"}}, r.ConsumptionTax)
 	assert.Equal(t, "6.40", r.Total)
 	assert.Equal(t, "6.25", inv.Charges[0].Base.String(), "the caller's invoice keeps its currency")
+	assert.Equal(t, "8.00", inv.Totals.Payable.String(), "the caller's invoice keeps its totals")
 }
 
 // A charge without taxes, such as a bottle deposit, is a fee (Naknada): it

@@ -143,9 +143,12 @@ func inEuros(inv *bill.Invoice) (*bill.Invoice, error) {
 		return inv, nil
 	}
 	// ConvertInto calculates its receiver again, so it gets a copy. The
-	// invoice is calculated already, so the copy's shared parts do not
-	// change.
+	// copy's bases are in euros before its currency is, so that first
+	// calculation gives wrong totals. The copy gets totals of its own, so the
+	// caller's invoice keeps its totals. The lines stay shared: their amounts
+	// don't depend on the bases.
 	c := *inv
+	c.Totals = nil
 	if ex := currency.MatchExchangeRate(inv.ExchangeRates, inv.Currency, currency.EUR); ex != nil {
 		c.Charges = chargeBasesInto(ex, inv.Charges)
 		c.Discounts = discountBasesInto(ex, inv.Discounts)
