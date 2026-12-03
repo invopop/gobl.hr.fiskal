@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "4f9ae68e8140c28221b575968d64587dfcf88e83f1523ab19ceca65cd83a312a"
+			"val": "2a5105bc9d0f2a0c8175ca0a027773d83791a1492ed0f6218ef78d465982d3be"
 		}
 	},
 	"doc": {
@@ -59,9 +59,9 @@
 				"quantity": "2",
 				"item": {
 					"name": "Pelinkovac 0,03 l",
-					"price": "3.906250"
+					"price": "3.90625"
 				},
-				"sum": "7.812500",
+				"sum": "7.81250",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -71,16 +71,21 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
-					},
-					{
-						"cat": "PP",
-						"percent": "3%",
-						"ext": {
-							"hr-fiskal-pp": "excluded-from-price"
-						}
 					}
 				],
-				"total": "7.812500"
+				"total": "7.81250"
+			}
+		],
+		"charges": [
+			{
+				"i": 1,
+				"reason": "Porez na potrošnju",
+				"base": "6.25",
+				"percent": "3%",
+				"amount": "0.19",
+				"ext": {
+					"hr-fiskal-tax-category": "PP"
+				}
 			}
 		],
 		"payment": {
@@ -95,8 +100,9 @@
 		},
 		"totals": {
 			"sum": "7.81",
+			"charge": "0.19",
 			"tax_included": "1.56",
-			"total": "6.25",
+			"total": "6.44",
 			"taxes": {
 				"categories": [
 					{
@@ -113,25 +119,11 @@
 							}
 						],
 						"amount": "1.56"
-					},
-					{
-						"code": "PP",
-						"rates": [
-							{
-								"ext": {
-									"hr-fiskal-pp": "excluded-from-price"
-								},
-								"base": "6.25",
-								"percent": "3%",
-								"amount": "0.19"
-							}
-						],
-						"amount": "0.19"
 					}
 				],
-				"sum": "1.75"
+				"sum": "1.56"
 			},
-			"tax": "1.75",
+			"tax": "1.56",
 			"total_with_tax": "8.00",
 			"payable": "8.00",
 			"advance": "8.00",

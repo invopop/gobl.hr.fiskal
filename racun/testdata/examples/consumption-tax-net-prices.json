@@ -4,6 +4,16 @@
 	],
 	"$regime": "HR",
 	"$schema": "https://gobl.org/draft-0/bill/invoice",
+	"charges": [
+		{
+			"base": "6.40",
+			"ext": {
+				"hr-fiskal-tax-category": "PP"
+			},
+			"percent": "3%",
+			"reason": "Porez na potrošnju"
+		}
+	],
 	"code": "1457",
 	"currency": "EUR",
 	"issue_date": "2026-11-06",
@@ -19,10 +29,6 @@
 				{
 					"cat": "VAT",
 					"rate": "general"
-				},
-				{
-					"cat": "PP",
-					"percent": "3%"
 				}
 			]
 		}

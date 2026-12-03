@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "4c0e6b313a8af8870641faa3d2a5277910efbd31f14f7bf81f08e633ceecb55d"
+			"val": "413a9a4deb7e3ab3240258673d9109bb729ed8a774a879123fc3008e8d555e60"
 		}
 	},
 	"doc": {
@@ -59,9 +59,9 @@
 				"quantity": "1",
 				"item": {
 					"name": "Somersby 0,33 l",
-					"price": "4.101563"
+					"price": "4.1015625"
 				},
-				"sum": "4.101563",
+				"sum": "4.1015625",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -71,25 +71,18 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
-					},
-					{
-						"cat": "PP",
-						"percent": "3%",
-						"ext": {
-							"hr-fiskal-pp": "excluded-from-price"
-						}
 					}
 				],
-				"total": "4.101563"
+				"total": "4.1015625"
 			},
 			{
 				"i": 2,
 				"quantity": "1",
 				"item": {
 					"name": "Točeno pivo 0,5 l",
-					"price": "4.492188"
+					"price": "4.4921875"
 				},
-				"sum": "4.492188",
+				"sum": "4.4921875",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -99,16 +92,9 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
-					},
-					{
-						"cat": "PP",
-						"percent": "3%",
-						"ext": {
-							"hr-fiskal-pp": "excluded-from-price"
-						}
 					}
 				],
-				"total": "4.492188"
+				"total": "4.4921875"
 			},
 			{
 				"i": 3,
@@ -220,9 +206,9 @@
 				"quantity": "0.4",
 				"item": {
 					"name": "Bijelo vino 1 l",
-					"price": "19.531250"
+					"price": "19.53125"
 				},
-				"sum": "7.812500",
+				"sum": "7.81250",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -232,16 +218,21 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
-					},
-					{
-						"cat": "PP",
-						"percent": "3%",
-						"ext": {
-							"hr-fiskal-pp": "excluded-from-price"
-						}
 					}
 				],
-				"total": "7.812500"
+				"total": "7.81250"
+			}
+		],
+		"charges": [
+			{
+				"i": 1,
+				"reason": "Porez na potrošnju",
+				"base": "13.13",
+				"percent": "3%",
+				"amount": "0.39",
+				"ext": {
+					"hr-fiskal-tax-category": "PP"
+				}
 			}
 		],
 		"payment": {
@@ -256,8 +247,9 @@
 		},
 		"totals": {
 			"sum": "52.61",
+			"charge": "0.39",
 			"tax_included": "7.53",
-			"total": "45.08",
+			"total": "45.47",
 			"taxes": {
 				"categories": [
 					{
@@ -283,25 +275,11 @@
 							}
 						],
 						"amount": "7.53"
-					},
-					{
-						"code": "PP",
-						"rates": [
-							{
-								"ext": {
-									"hr-fiskal-pp": "excluded-from-price"
-								},
-								"base": "13.13",
-								"percent": "3%",
-								"amount": "0.39"
-							}
-						],
-						"amount": "0.39"
 					}
 				],
-				"sum": "7.92"
+				"sum": "7.53"
 			},
-			"tax": "7.92",
+			"tax": "7.53",
 			"total_with_tax": "53.00",
 			"payable": "53.00",
 			"advance": "53.00",

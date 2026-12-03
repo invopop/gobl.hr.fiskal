@@ -4,6 +4,16 @@
 	],
 	"$regime": "HR",
 	"$schema": "https://gobl.org/draft-0/bill/invoice",
+	"charges": [
+		{
+			"base": "66.41",
+			"ext": {
+				"hr-fiskal-tax-category": "PP"
+			},
+			"percent": "3%",
+			"reason": "Porez na potrošnju"
+		}
+	],
 	"code": "5450",
 	"currency": "EUR",
 	"issue_date": "2026-11-06",
@@ -12,80 +22,52 @@
 		{
 			"item": {
 				"name": "Točeno pivo 0,30 l",
-				"price": "17.00"
+				"price": "16.6015625"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
-				},
-				{
-					"cat": "PP",
-					"ext": {
-						"hr-fiskal-pp": "included-in-price"
-					},
-					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Točeno pivo 0,50 l",
-				"price": "20.00"
+				"price": "19.53125"
 			},
 			"quantity": 2,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
-				},
-				{
-					"cat": "PP",
-					"ext": {
-						"hr-fiskal-pp": "included-in-price"
-					},
-					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Cedevita",
-				"price": "15.00"
+				"price": "14.6484375"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
-				},
-				{
-					"cat": "PP",
-					"ext": {
-						"hr-fiskal-pp": "included-in-price"
-					},
-					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Mineralna voda 0,25 l",
-				"price": "13.00"
+				"price": "12.6953125"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
-				},
-				{
-					"cat": "PP",
-					"ext": {
-						"hr-fiskal-pp": "included-in-price"
-					},
-					"percent": "3%"
 				}
 			]
 		},
