@@ -147,11 +147,59 @@ func inEuros(inv *bill.Invoice) (*bill.Invoice, error) {
 	// invoice is calculated already, so the copy's shared parts do not
 	// change.
 	c := *inv
+	if ex := currency.MatchExchangeRate(inv.ExchangeRates, inv.Currency, currency.EUR); ex != nil {
+		c.Charges = chargeBasesInto(ex, inv.Charges)
+		c.Discounts = discountBasesInto(ex, inv.Discounts)
+	}
 	eur, err := c.ConvertInto(currency.EUR)
 	if err != nil {
 		return nil, fmt.Errorf("currency %q %w: CIS receives euros: %s", inv.Currency, ErrInvalid, err)
 	}
 	return eur, nil
+}
+
+// GOBL's ConvertInto converts the amount of a charge or discount but not
+// its base, and then works out a percent's amount again from the base. A
+// consumption tax charge always has a base, so without these its amount,
+// and the base CIS receives, would stay in the invoice's currency.
+
+// chargeBasesInto provides copies of the charges with their bases in the
+// exchange rate's currency, as GOBL converts an amount.
+func chargeBasesInto(ex *currency.ExchangeRate, charges []*bill.Charge) []*bill.Charge {
+	out := make([]*bill.Charge, len(charges))
+	for i, c := range charges {
+		out[i] = c
+		if c != nil && c.Base != nil {
+			c2 := *c
+			c2.Base = baseInto(ex, *c.Base)
+			out[i] = &c2
+		}
+	}
+	return out
+}
+
+// discountBasesInto provides copies of the discounts with their bases in
+// the exchange rate's currency, as GOBL converts an amount.
+func discountBasesInto(ex *currency.ExchangeRate, discounts []*bill.Discount) []*bill.Discount {
+	out := make([]*bill.Discount, len(discounts))
+	for i, d := range discounts {
+		out[i] = d
+		if d != nil && d.Base != nil {
+			d2 := *d
+			d2.Base = baseInto(ex, *d.Base)
+			out[i] = &d2
+		}
+	}
+	return out
+}
+
+// currencyConversionAccuracy is the number of decimal places GOBL adds to an
+// amount before it converts it into another currency.
+const currencyConversionAccuracy = 2
+
+func baseInto(ex *currency.ExchangeRate, base num.Amount) *num.Amount {
+	b := base.Upscale(currencyConversionAccuracy).Multiply(ex.Amount)
+	return &b
 }
 
 // operatorOIB is the OIB of the supplier person with the operator key.

@@ -450,6 +450,24 @@ func TestSmallTaxpayerConsumptionTaxCharge(t *testing.T) {
 	assert.Equal(t, "6.44", r.Total)
 }
 
+// An invoice in another currency sends its PP charge in euros too: its
+// base as well as its amount.
+func TestConsumptionTaxChargeInAnotherCurrency(t *testing.T) {
+	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
+	inv.Currency = "USD"
+	inv.ExchangeRates = []*currency.ExchangeRate{{From: "USD", To: "EUR", Amount: num.MakeAmount(8, 1)}}
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	// USD 6.25 at 0.8 is EUR 5.00: 1.25 VAT and 0.15 PP.
+	assert.Equal(t, []*Tax{{Rate: "25.00", Base: "5.00", Amount: "1.25"}}, r.VAT)
+	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "5.00", Amount: "0.15"}}, r.ConsumptionTax)
+	assert.Equal(t, "6.40", r.Total)
+	assert.Equal(t, "6.25", inv.Charges[0].Base.String(), "the caller's invoice keeps its currency")
+}
+
 // A charge without taxes, such as a bottle deposit, is a fee (Naknada): it
 // adds to the total, and to no tax breakdown.
 func TestFees(t *testing.T) {
@@ -507,6 +525,27 @@ func TestAnotherCurrency(t *testing.T) {
 	assert.Equal(t, "91.88", r.Total)
 	assert.Equal(t, currency.Code("USD"), inv.Currency)
 	assert.Equal(t, "105.00", inv.Totals.Payable.String())
+}
+
+// A discount given as a percent of a base of its own is converted to euros
+// with its base, which GOBL's ConvertInto leaves in the invoice's currency.
+func TestDiscountBaseInAnotherCurrency(t *testing.T) {
+	inv := loadExample(t, "business-buyer-card.json").Extract().(*bill.Invoice)
+	inv.Currency = "USD"
+	inv.ExchangeRates = []*currency.ExchangeRate{{From: "USD", To: "EUR", Amount: num.MakeAmount(8, 1)}}
+	inv.Discounts = []*bill.Discount{{
+		Reason:  "Promo",
+		Base:    num.NewAmount(5000, 2),
+		Percent: num.NewPercentage(10, 2),
+		Taxes:   inv.Lines[0].Taxes,
+	}}
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	// USD 100.00 - 10 % of USD 50.00 is USD 95.00, EUR 76.00.
+	assert.Equal(t, []*Tax{{Rate: "5.00", Base: "76.00", Amount: "3.80"}}, r.VAT)
+	assert.Equal(t, "79.80", r.Total)
 }
 
 func TestBuyerOIBNotWithTransfer(t *testing.T) {
