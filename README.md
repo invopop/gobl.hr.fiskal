@@ -75,6 +75,13 @@ The `hr-fiskal-b2c-v1` addon sets these on the invoice tax:
 | `hr-fiskal-device` | Label of the device that issued the invoice (`OznNapUr`): up to 20 digits with no leading zero. Required. |
 | `hr-fiskal-sequence-scope` | What the invoice numbers count within (`OznSlijed`): `P` per business premises (the default) or `N` per device. |
 
+The addon also has `hr-fiskal-vat-status` on the supplier (see
+[Supplier](#supplier)), and `hr-fiskal-tax-category` on a charge:
+
+| Key | Description |
+| --- | --- |
+| `hr-fiskal-tax-category` | The tax a charge without taxes carries: `PP`, the consumption tax (`Pnp`). See [Consumption tax and fees](#consumption-tax-and-fees). |
+
 The invoice code is the bare sequential number (`BrOznRac`): digits with no
 leading zero. A printed invoice shows the number as
 `BrOznRac/OznPosPr/OznNapUr`, such as `1001/SHOP1/1`.
@@ -183,27 +190,70 @@ other person is taken in their place.
 
 ## Consumption tax and fees
 
-A line can carry the consumption tax (*porez na potrošnju*, the `PP` tax
-category of GOBL's `hr` regime) next to its VAT, at a percent from 0 to 3 %.
-`racun` reports the PP totals in `Pnp`, one entry for each rate. An issuer
-not registered for VAT reports them too.
+A catering business pays the consumption tax (*porez na potrošnju*, PP) on
+the drinks it serves, at the rate its municipality sets: from 0 to 3 %
+(Local Taxes Act, NN 115/16, Arts. 22 to 24). PP has the same base as VAT,
+the price without VAT, but it is not part of the VAT base.
 
-A menu price includes VAT and PP, which share one base: the price without
-VAT. `prices_include` names one category only, so each PP says whether the
-line's price includes it, in the `hr-fiskal-pp` extension of the line tax:
-`included-in-price` or `excluded-from-price`. With prices that include VAT,
-each PP needs it. For `included-in-price`, the addon takes PP out of the
-price and keeps its VAT (30.00 × 1.25 / 1.28), then sets
-`excluded-from-price`, so a second calculation changes nothing. GOBL then
-works out both taxes, and the total is the menu price. A discount or charge
-on the whole invoice with PP follows the same rule: its amount, or the base of
-its percent, loses PP the same way, so a 1.00 discount on a 4.00 drink gives
-3.00.
+PP is a charge on the whole invoice, the same shape as in `hr-eracun-v1`.
+The charge has no taxes, the municipality's rate as its `percent`, the
+amount without VAT of the drinks it taxes as its `base`, and the label PP in
+the `hr-fiskal-tax-category` extension. GOBL works out its amount:
 
-A charge without taxes is a fee (`Naknade`), such as a bottle deposit
-(*povratna naknada*). It needs a reason of up to 100 characters (`NazivN`).
-Other taxes (`OstaliPor`) are not supported, so such a charge must not have
-the key `tax`.
+```yaml
+charges:
+  - reason: "Porez na potrošnju"
+    base: "6.25"
+    percent: "3%"
+    ext:
+      hr-fiskal-tax-category: "PP"
+```
+
+`racun` sends each PP charge to CIS as one consumption tax entry (`Pnp`),
+with its rate (`Stopa`), base (`Osnovica`) and amount (`Iznos`). The charge
+is in no VAT entry, and it is not a fee, an exempt amount or an amount not
+subject to tax. CIS checks that the total is the sum of the VAT bases, the
+VAT, the consumption tax, the fees and the other amounts (check v166), and
+the GOBL total holds the charge, so the two agree. An issuer not registered
+for VAT pays PP too: CIS gets its total and its `Pnp`, with no VAT breakdown.
+
+A menu price includes VAT and PP: menu price = net price × (1 + VAT + PP).
+The line of a drink must not include PP, so the integrator takes it out:
+
+- With `prices_include: VAT`, the price is menu price × (1 + VAT) /
+  (1 + VAT + PP). For a 4.00 drink at 25 % VAT and 3 % PP, that is
+  4.00 × 1.25 / 1.28 = 3.90625.
+- With prices without VAT, the price is menu price / (1 + VAT + PP):
+  4.00 / 1.28 = 3.125.
+
+Give the price with all its decimals: at 25 % VAT and 3 % PP, the division
+by 1.28 always ends. The base of the charge is the drinks' amount without
+VAT: the sum of quantity × menu price / (1 + VAT + PP), rounded to the cent,
+as CIS receives it with two decimals. For two drinks at 4.00, the base is
+6.25, PP is 0.19 and VAT is 1.56, and the total is the menu's 8.00.
+
+The examples `pp-bar`, `pp-pizzeria` and `pp-restaurant` come from real
+receipts, and `pp-net-prices` uses prices without VAT.
+
+The rules:
+
+- A PP charge must have no taxes, a percent from 0 to 3 %, and a base. It
+  must not be informative: CIS receives it as part of the total.
+- An invoice has one PP charge for each rate. The integrator adds up the
+  base of all the drinks at that rate.
+- PP goes on a charge on the whole invoice only, not on a line charge.
+- PP as a tax, the `PP` tax category of GOBL's `hr` regime, is refused on a
+  line, a discount and a charge, with a message that says to write it as a
+  charge.
+
+The integrator works out the base. The addon does not check it against the
+lines, as it can't tell a drink from food. A discount on the whole invoice
+does not lower the base of PP either: give the base after the discount.
+
+A charge without taxes and without `hr-fiskal-tax-category` is a fee
+(`Naknade`), such as a bottle deposit (*povratna naknada*). It needs a
+reason of up to 100 characters (`NazivN`). Other taxes (`OstaliPor`) are not
+supported, so such a charge must not have the key `tax`.
 
 ## Invoice fiscalization request
 
