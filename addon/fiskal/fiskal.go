@@ -62,10 +62,13 @@ func newAddon() *tax.AddonDef {
 
 				The invoice number has three parts: the invoice code, which must be
 				the bare sequential number, the business premises label and the
-				device label. Set the labels, as registered in ePorezna, in the
-				hr-fiskal-premises and hr-fiskal-device extensions of the invoice tax.
-				The numbering scope (hr-fiskal-sequence-scope) is per business
-				premises unless set to N, per device.
+				device label. The supplier of each invoice says where it sells:
+				set the labels, as registered in ePorezna, in the
+				hr-fiskal-premises and hr-fiskal-device extensions of the
+				supplier, and the numbering scope in hr-fiskal-sequence-scope,
+				per business premises unless set to N, per device. The labels
+				change with each sale, so a supplier stored with the labels of
+				one till must be given the labels of the till of each sale.
 
 				The invoice can arrive with its number, from a till that numbers its
 				own invoices, or without a code, for Invopop to number it. The series

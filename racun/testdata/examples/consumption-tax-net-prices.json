@@ -44,6 +44,8 @@
 	},
 	"supplier": {
 		"ext": {
+			"hr-fiskal-device": "1",
+			"hr-fiskal-premises": "SHOP1",
 			"hr-fiskal-vat-status": "registered"
 		},
 		"name": "Invopop d.o.o.",
@@ -65,12 +67,6 @@
 		"tax_id": {
 			"code": "80432461483",
 			"country": "HR"
-		}
-	},
-	"tax": {
-		"ext": {
-			"hr-fiskal-device": "1",
-			"hr-fiskal-premises": "SHOP1"
 		}
 	},
 	"type": "standard",

@@ -122,6 +122,8 @@
 	},
 	"supplier": {
 		"ext": {
+			"hr-fiskal-device": "1",
+			"hr-fiskal-premises": "SHOP1",
 			"hr-fiskal-vat-status": "registered"
 		},
 		"name": "Invopop d.o.o.",
@@ -146,10 +148,6 @@
 		}
 	},
 	"tax": {
-		"ext": {
-			"hr-fiskal-device": "1",
-			"hr-fiskal-premises": "SHOP1"
-		},
 		"prices_include": "VAT"
 	},
 	"type": "standard",

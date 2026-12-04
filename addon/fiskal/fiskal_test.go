@@ -30,16 +30,15 @@ func testInvoice() *bill.Invoice {
 		Currency:  "EUR",
 		IssueDate: cal.MakeDate(2026, 11, 6),
 		IssueTime: cal.NewTime(13, 58, 10),
-		Tax: &bill.Tax{
-			Ext: tax.ExtensionsOf(cbc.CodeMap{
-				fiskal.ExtKeyPremises: "SHOP1",
-				fiskal.ExtKeyDevice:   "1",
-			}),
-		},
+		Tax:       new(bill.Tax),
 		Supplier: &org.Party{
 			Name:  "Invopop d.o.o.",
 			TaxID: &tax.Identity{Country: "HR", Code: supplierOIB},
-			Ext:   tax.ExtensionsOf(cbc.CodeMap{fiskal.ExtKeyVATStatus: fiskal.VATStatusRegistered}),
+			Ext: tax.ExtensionsOf(cbc.CodeMap{
+				fiskal.ExtKeyVATStatus: fiskal.VATStatusRegistered,
+				fiskal.ExtKeyPremises:  "SHOP1",
+				fiskal.ExtKeyDevice:    "1",
+			}),
 			People: []*org.Person{
 				{
 					Key:        fiskal.PersonKeyOperator,
@@ -83,7 +82,8 @@ func TestInvoiceValid(t *testing.T) {
 	inv := testInvoice()
 	require.NoError(t, inv.Calculate())
 	require.NoError(t, rules.Validate(inv))
-	assert.Equal(t, fiskal.SequencePremises, inv.Tax.Ext.Get(fiskal.ExtKeySequenceScope))
+	assert.Equal(t, fiskal.SequencePremises, inv.Supplier.Ext.Get(fiskal.ExtKeySequenceScope))
+	assert.False(t, inv.Tax.Ext.Has(fiskal.ExtKeySequenceScope))
 	assert.True(t, fiskal.RegisteredForVAT(inv.Supplier))
 	assert.Equal(t, cbc.Code(supplierOIB), fiskal.PartyOIB(inv.Supplier))
 	assert.Empty(t, inv.Supplier.Identities)
@@ -92,10 +92,10 @@ func TestInvoiceValid(t *testing.T) {
 
 func TestNormalizeKeepsExtensions(t *testing.T) {
 	inv := testInvoice()
-	inv.Tax.Ext = inv.Tax.Ext.Set(fiskal.ExtKeySequenceScope, fiskal.SequenceDevice)
+	inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeySequenceScope, fiskal.SequenceDevice)
 	require.NoError(t, inv.Calculate())
 	require.NoError(t, rules.Validate(inv))
-	assert.Equal(t, fiskal.SequenceDevice, inv.Tax.Ext.Get(fiskal.ExtKeySequenceScope))
+	assert.Equal(t, fiskal.SequenceDevice, inv.Supplier.Ext.Get(fiskal.ExtKeySequenceScope))
 }
 
 // smallTaxpayer is testInvoice from a supplier not registered for VAT, with
@@ -181,13 +181,17 @@ func TestInvoiceRules(t *testing.T) {
 		{"code with a series letter", func(inv *bill.Invoice) { inv.Code = "A1" }, "01"},
 		{"code with only zeros", func(inv *bill.Invoice) { inv.Code = "000" }, "01"},
 		{"padded code with a series letter", func(inv *bill.Invoice) { inv.Code = "A0001" }, "01"},
-		{"no premises", func(inv *bill.Invoice) { inv.Tax.Ext = inv.Tax.Ext.Delete(fiskal.ExtKeyPremises) }, "05"},
-		{"no device", func(inv *bill.Invoice) { inv.Tax.Ext = inv.Tax.Ext.Delete(fiskal.ExtKeyDevice) }, "05"},
-		{"premises with a dash", func(inv *bill.Invoice) { inv.Tax.Ext = inv.Tax.Ext.Set(fiskal.ExtKeyPremises, "POS-1") }, "06"},
-		{"device with letters", func(inv *bill.Invoice) { inv.Tax.Ext = inv.Tax.Ext.Set(fiskal.ExtKeyDevice, "T1") }, "07"},
-		{"device with a leading zero", func(inv *bill.Invoice) { inv.Tax.Ext = inv.Tax.Ext.Set(fiskal.ExtKeyDevice, "01") }, "07"},
+		{"no premises", func(inv *bill.Invoice) { inv.Supplier.Ext = inv.Supplier.Ext.Delete(fiskal.ExtKeyPremises) }, "05"},
+		{"no device", func(inv *bill.Invoice) { inv.Supplier.Ext = inv.Supplier.Ext.Delete(fiskal.ExtKeyDevice) }, "05"},
+		{"labels on the invoice tax", func(inv *bill.Invoice) {
+			inv.Supplier.Ext = inv.Supplier.Ext.Delete(fiskal.ExtKeyPremises).Delete(fiskal.ExtKeyDevice)
+			inv.Tax.Ext = tax.ExtensionsOf(cbc.CodeMap{fiskal.ExtKeyPremises: "SHOP1", fiskal.ExtKeyDevice: "1"})
+		}, "05"},
+		{"premises with a dash", func(inv *bill.Invoice) { inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeyPremises, "POS-1") }, "06"},
+		{"device with letters", func(inv *bill.Invoice) { inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeyDevice, "T1") }, "07"},
+		{"device with a leading zero", func(inv *bill.Invoice) { inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeyDevice, "01") }, "07"},
 		{"another currency without an exchange rate", func(inv *bill.Invoice) { inv.Currency = "USD" }, "03"},
-		{"unknown sequence scope", func(inv *bill.Invoice) { inv.Tax.Ext = inv.Tax.Ext.Set(fiskal.ExtKeySequenceScope, "X") }, "08"},
+		{"unknown sequence scope", func(inv *bill.Invoice) { inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeySequenceScope, "X") }, "08"},
 		{"foreign supplier", func(inv *bill.Invoice) {
 			inv.Supplier.TaxID = &tax.Identity{Country: "SI", Code: "92950663"}
 		}, "12"},
@@ -298,7 +302,7 @@ func TestNumbering(t *testing.T) {
 	})
 	t.Run("series per device", func(t *testing.T) {
 		inv := testInvoice()
-		inv.Tax.Ext = inv.Tax.Ext.Set(fiskal.ExtKeySequenceScope, fiskal.SequenceDevice)
+		inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeySequenceScope, fiskal.SequenceDevice)
 		require.NoError(t, inv.Calculate())
 		require.NoError(t, rules.Validate(inv))
 		assert.Equal(t, cbc.Code("SHOP1/1"), inv.Series)

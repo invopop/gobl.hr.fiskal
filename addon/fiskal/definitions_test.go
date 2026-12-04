@@ -30,9 +30,9 @@ func TestStampDefinitions(t *testing.T) {
 // GOBL docs can show it.
 func TestExtensionUsage(t *testing.T) {
 	want := map[cbc.Key]string{
-		fiskal.ExtKeyPremises:      bill.ShortSchemaTax,
-		fiskal.ExtKeyDevice:        bill.ShortSchemaTax,
-		fiskal.ExtKeySequenceScope: bill.ShortSchemaTax,
+		fiskal.ExtKeyPremises:      org.ShortSchemaParty,
+		fiskal.ExtKeyDevice:        org.ShortSchemaParty,
+		fiskal.ExtKeySequenceScope: org.ShortSchemaParty,
 		fiskal.ExtKeyTaxCategory:   bill.ShortSchemaCharge,
 		fiskal.ExtKeyVATStatus:     org.ShortSchemaParty,
 	}

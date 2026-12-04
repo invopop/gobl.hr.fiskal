@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "ae590cc45e084edd1891922dc4ec09a5049a45be9b5348b670c8d437fd9d5955"
+			"val": "fe8402ae91c61330aec5220c04a6a3bbd916fe2f056a51c9f1f2f3cfa744e3f5"
 		}
 	},
 	"doc": {
@@ -20,13 +20,6 @@
 		"issue_date": "2026-11-06",
 		"issue_time": "16:07:00",
 		"currency": "EUR",
-		"tax": {
-			"ext": {
-				"hr-fiskal-device": "1",
-				"hr-fiskal-premises": "SHOP1",
-				"hr-fiskal-sequence-scope": "P"
-			}
-		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
 			"tax_id": {
@@ -49,6 +42,9 @@
 				}
 			],
 			"ext": {
+				"hr-fiskal-device": "1",
+				"hr-fiskal-premises": "SHOP1",
+				"hr-fiskal-sequence-scope": "P",
 				"hr-fiskal-vat-status": "registered"
 			}
 		},

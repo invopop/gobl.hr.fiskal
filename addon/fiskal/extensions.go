@@ -8,9 +8,10 @@ import (
 	"github.com/invopop/gobl/pkg/here"
 )
 
-// Extension keys. All are set on the invoice tax (bill/tax), except
-// ExtKeyTaxCategory, which is set on a charge, and ExtKeyVATStatus, which is
-// set on the supplier. Each definition's Usage says so.
+// Extension keys. Each definition's Usage says where it goes: the
+// supplier (org/party) for its VAT status and for where it sells (the
+// business premises, the device and the numbering scope), and a charge for
+// ExtKeyTaxCategory.
 const (
 	// ExtKeyPremises is the business premises label registered in
 	// ePorezna (OznPosPr).
@@ -73,7 +74,7 @@ func usageIn(schema string) *cbc.Usage {
 var extensions = []*cbc.Definition{
 	{
 		Key:   ExtKeyPremises,
-		Usage: usageIn(bill.ShortSchemaTax),
+		Usage: usageIn(org.ShortSchemaParty),
 		Name: i18n.String{
 			i18n.EN: "Croatia Fiskal: Business Premises",
 			i18n.HR: "Hrvatska fiskalizacija: Oznaka poslovnog prostora",
@@ -82,13 +83,14 @@ var extensions = []*cbc.Definition{
 			i18n.EN: here.Doc(`
 				Label of the business premises the invoice is issued in, as
 				registered in ePorezna: up to 20 letters and digits (OznPosPr).
+				Set on the supplier of each invoice.
 			`),
 		},
 		Pattern: `^[0-9a-zA-Z]{1,20}$`,
 	},
 	{
 		Key:   ExtKeyDevice,
-		Usage: usageIn(bill.ShortSchemaTax),
+		Usage: usageIn(org.ShortSchemaParty),
 		Name: i18n.String{
 			i18n.EN: "Croatia Fiskal: Device",
 			i18n.HR: "Hrvatska fiskalizacija: Oznaka naplatnog uređaja",
@@ -97,14 +99,14 @@ var extensions = []*cbc.Definition{
 			i18n.EN: here.Doc(`
 				Label of the device, such as a till, that issued the invoice: up to
 				20 digits with no leading zero, unique within the business premises
-				(OznNapUr).
+				(OznNapUr). Set on the supplier of each invoice.
 			`),
 		},
 		Pattern: `^[1-9][0-9]{0,19}$`,
 	},
 	{
 		Key:   ExtKeySequenceScope,
-		Usage: usageIn(bill.ShortSchemaTax),
+		Usage: usageIn(org.ShortSchemaParty),
 		Name: i18n.String{
 			i18n.EN: "Croatia Fiskal: Numbering Scope",
 			i18n.HR: "Hrvatska fiskalizacija: Oznaka slijednosti",
@@ -112,7 +114,7 @@ var extensions = []*cbc.Definition{
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
 				What the invoice numbers count within (OznSlijed): the business
-				premises (P, the default) or the device (N).
+				premises (P, the default) or the device (N). Set on the supplier.
 			`),
 		},
 		Values: []*cbc.Definition{

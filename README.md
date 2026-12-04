@@ -27,11 +27,11 @@ lives in [gobl.hr.eracun](https://github.com/invopop/gobl.hr.eracun).
 
 - `addon/fiskal/` — the GOBL addon `hr-fiskal-b2c-v1` for invoices
   fiscalized at the time of the sale: the business premises and device
-  labels and the numbering scope as extensions of the invoice tax, the
-  supplier's VAT status as an extension of the supplier, the operator as a
-  supplier person (as in `hr-eracun-v1`), and the rules CIS needs met. It
-  also defines the stamps of a fiscalized invoice: `fiskal-zki`,
-  `fiskal-jir` and `fiskal-qr`.
+  labels, the numbering scope and the VAT status as extensions of the
+  supplier, the consumption tax label as an extension of a charge, the
+  operator as a supplier person (as in `hr-eracun-v1`), and the rules CIS
+  needs met. It also defines the stamps of a fiscalized invoice:
+  `fiskal-zki`, `fiskal-jir` and `fiskal-qr`.
 - `racun/` — invoice fiscalization: builds the invoice request
   (`RacunZahtjev`) from a GOBL invoice with the `hr-fiskal-b2c-v1` addon,
   computes its ZKI (the issuer's protection code), signs it with XML-DSig,
@@ -67,16 +67,31 @@ with `Client.Fiscalize`, and add the stamps with `racun.AddStamps`.
 
 ## Extensions
 
-The `hr-fiskal-b2c-v1` addon sets these on the invoice tax:
+The `hr-fiskal-b2c-v1` addon sets these on the supplier, which says where it
+sells:
 
 | Key | Description |
 | --- | --- |
 | `hr-fiskal-premises` | Business premises label registered in ePorezna (`OznPosPr`): up to 20 letters and digits. Required. |
 | `hr-fiskal-device` | Label of the device that issued the invoice (`OznNapUr`): up to 20 digits with no leading zero. Required. |
 | `hr-fiskal-sequence-scope` | What the invoice numbers count within (`OznSlijed`): `P` per business premises (the default) or `N` per device. |
+| `hr-fiskal-vat-status` | Whether the supplier is registered for VAT (`USustPdv`): see [Supplier](#supplier). Required. |
 
-The addon also has `hr-fiskal-vat-status` on the supplier (see
-[Supplier](#supplier)), and `hr-fiskal-tax-category` on a charge:
+```yaml
+supplier:
+  ext:
+    hr-fiskal-vat-status: "registered"
+    hr-fiskal-premises: "SHOP1"
+    hr-fiskal-device: "1"
+```
+
+The premises and the device change with each sale. Each invoice carries its
+own copy of the supplier, so give it the labels of the till that made that
+sale. A supplier stored with the labels of one till must be changed for a
+sale at another: no other label is taken in its place, and CIS does not
+refuse a wrong one.
+
+And this one on a charge:
 
 | Key | Description |
 | --- | --- |

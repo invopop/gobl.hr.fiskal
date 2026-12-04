@@ -50,14 +50,19 @@ func normalizeInvoice(inv *bill.Invoice) {
 		return
 	}
 	inv.Code = normalizeCode(inv.Code)
-	if inv.Tax == nil {
-		inv.Tax = new(bill.Tax)
+	if inv.Supplier != nil {
+		normalizeSupplier(inv.Supplier)
+		if inv.Series == cbc.CodeEmpty {
+			inv.Series = Series(inv.Supplier.Ext)
+		}
 	}
-	if !inv.Tax.Ext.Has(ExtKeySequenceScope) {
-		inv.Tax.Ext = inv.Tax.Ext.Set(ExtKeySequenceScope, SequencePremises)
-	}
-	if inv.Series == cbc.CodeEmpty {
-		inv.Series = Series(inv.Tax.Ext)
+}
+
+// normalizeSupplier sets the numbering scope to its default, per business
+// premises.
+func normalizeSupplier(p *org.Party) {
+	if !p.Ext.Has(ExtKeySequenceScope) {
+		p.Ext = p.Ext.Set(ExtKeySequenceScope, SequencePremises)
 	}
 }
 
@@ -81,10 +86,10 @@ func normalizeCode(code cbc.Code) cbc.Code {
 	return code
 }
 
-// Series provides the invoice series that matches the numbering scope: the
-// business premises label for scope P, such as "SHOP1", or the premises and
-// device labels for scope N, such as "SHOP1/1". It is empty without the
-// labels.
+// Series provides the invoice series that matches the numbering scope, from
+// the supplier's extensions: the business premises label for scope P, such
+// as "SHOP1", or the premises and device labels for scope N, such as
+// "SHOP1/1". It is empty without the labels.
 //
 // An invoice counter belongs to one series. When Invopop numbers the
 // invoices, its sequence service keeps one counter for each supplier tax ID
@@ -149,23 +154,6 @@ func billInvoiceRules() *rules.Set {
 				),
 			),
 		),
-		// The normalizer always sets the invoice tax, so it needs no rule.
-		rules.Field("tax",
-			rules.Field("ext",
-				rules.Assert("05", fmt.Sprintf("invoice tax ext requires the business premises (%s) and device (%s) labels (BrRac)", ExtKeyPremises, ExtKeyDevice),
-					tax.ExtensionsRequire(ExtKeyPremises, ExtKeyDevice),
-				),
-				rules.Assert("06", fmt.Sprintf("invoice tax ext %s must be up to 20 letters and digits (OznPosPr)", ExtKeyPremises),
-					tax.ExtensionHasValidCode(ExtKeyPremises),
-				),
-				rules.Assert("07", fmt.Sprintf("invoice tax ext %s must be up to 20 digits with no leading zero (OznNapUr)", ExtKeyDevice),
-					tax.ExtensionHasValidCode(ExtKeyDevice),
-				),
-				rules.Assert("08", fmt.Sprintf("invoice tax ext %s must be P or N (OznSlijed)", ExtKeySequenceScope),
-					tax.ExtensionHasValidCode(ExtKeySequenceScope),
-				),
-			),
-		),
 		rules.Field("supplier",
 			rules.Field("tax_id",
 				rules.Assert("11", "invoice supplier tax ID is required, with country HR and the supplier's OIB (Oib)", is.Present),
@@ -178,7 +166,23 @@ func billInvoiceRules() *rules.Set {
 			),
 			// No default: a wrong status reaches CIS with no error, and only
 			// the supplier knows it.
+			// The premises and device change with each sale, so the supplier
+			// of each invoice gives the ones of that sale: they have no
+			// default, and a supplier stored with the labels of one till
+			// must be changed for a sale at another.
 			rules.Field("ext",
+				rules.Assert("05", fmt.Sprintf("invoice supplier ext requires the business premises (%s) and device (%s) labels (BrRac)", ExtKeyPremises, ExtKeyDevice),
+					tax.ExtensionsRequire(ExtKeyPremises, ExtKeyDevice),
+				),
+				rules.Assert("06", fmt.Sprintf("invoice supplier ext %s must be up to 20 letters and digits (OznPosPr)", ExtKeyPremises),
+					tax.ExtensionHasValidCode(ExtKeyPremises),
+				),
+				rules.Assert("07", fmt.Sprintf("invoice supplier ext %s must be up to 20 digits with no leading zero (OznNapUr)", ExtKeyDevice),
+					tax.ExtensionHasValidCode(ExtKeyDevice),
+				),
+				rules.Assert("08", fmt.Sprintf("invoice supplier ext %s must be P or N (OznSlijed)", ExtKeySequenceScope),
+					tax.ExtensionHasValidCode(ExtKeySequenceScope),
+				),
 				rules.Assert("30", fmt.Sprintf("invoice supplier ext requires %s: whether the supplier is registered for VAT (USustPdv)", ExtKeyVATStatus),
 					tax.ExtensionsRequire(ExtKeyVATStatus),
 				),
@@ -474,10 +478,10 @@ func partyHasCroatianTaxID(val any) bool {
 
 func seriesMatchesScope(val any) bool {
 	inv, ok := val.(*bill.Invoice)
-	if !ok || inv == nil || inv.Tax == nil || inv.Series == cbc.CodeEmpty {
+	if !ok || inv == nil || inv.Supplier == nil || inv.Series == cbc.CodeEmpty {
 		return true
 	}
-	return inv.Series == Series(inv.Tax.Ext)
+	return inv.Series == Series(inv.Supplier.Ext)
 }
 
 func hasPaymentMethod(val any) bool {

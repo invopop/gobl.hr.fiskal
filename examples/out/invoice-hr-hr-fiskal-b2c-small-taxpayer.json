@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "f9af18dbce68e881c447b36db6a61abfa7bbd05f842765520bc8aca830b7d88a"
+			"val": "f50dc8e2122864ab3218b15c576f6c62c123413c0cc13fcec6006ccff0263133"
 		}
 	},
 	"doc": {
@@ -21,11 +21,6 @@
 		"issue_time": "13:58:10",
 		"currency": "EUR",
 		"tax": {
-			"ext": {
-				"hr-fiskal-device": "1",
-				"hr-fiskal-premises": "SHOP1",
-				"hr-fiskal-sequence-scope": "P"
-			},
 			"notes": [
 				{
 					"cat": "VAT",
@@ -56,6 +51,9 @@
 				}
 			],
 			"ext": {
+				"hr-fiskal-device": "1",
+				"hr-fiskal-premises": "SHOP1",
+				"hr-fiskal-sequence-scope": "P",
 				"hr-fiskal-vat-status": "not-registered"
 			}
 		},

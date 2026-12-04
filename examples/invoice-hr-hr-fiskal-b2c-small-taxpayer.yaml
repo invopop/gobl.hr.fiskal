@@ -10,10 +10,6 @@ code: "1002"
 issue_date: "2026-11-06"
 issue_time: "13:58:10"
 currency: "EUR"
-tax:
-  ext:
-    hr-fiskal-premises: "SHOP1"
-    hr-fiskal-device: "1"
 
 supplier:
   name: "Obrt Kava"
@@ -22,6 +18,8 @@ supplier:
     code: "80432461483"
   ext:
     hr-fiskal-vat-status: "not-registered"
+    hr-fiskal-premises: "SHOP1"
+    hr-fiskal-device: "1"
   people:
     - key: operator
       name:
