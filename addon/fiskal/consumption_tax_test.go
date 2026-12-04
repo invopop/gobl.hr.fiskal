@@ -149,6 +149,12 @@ func TestConsumptionTaxChargeRules(t *testing.T) {
 			c.Base = nil
 			inv.Charges = []*bill.Charge{c}
 		}, "39"},
+		{"PP with a negative base", func(inv *bill.Invoice) {
+			inv.Charges = []*bill.Charge{ppCharge("-5.00", threePercent)}
+		}, "39"},
+		{"PP with a zero base", func(inv *bill.Invoice) {
+			inv.Charges = []*bill.Charge{ppCharge("0.00", threePercent)}
+		}, "39"},
 		{"an informative PP", func(inv *bill.Invoice) {
 			c := ppCharge("5.00", threePercent)
 			c.Informative = true

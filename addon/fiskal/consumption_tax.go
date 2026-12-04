@@ -42,6 +42,15 @@ func ppPercentAllowed(val any) bool {
 	return ok && p != nil && !p.IsNegative() && p.Compare(maxPPPercent) <= 0
 }
 
+// ppBasePositive is true for a base above zero. A negative base would
+// lower the total of a standard invoice, and the CIS schema takes a negative
+// Pnp without an error, so the Tax Administration would record it. A zero
+// base adds an empty Pnp entry.
+func ppBasePositive(val any) bool {
+	b, ok := val.(*num.Amount)
+	return ok && b != nil && b.IsPositive()
+}
+
 // chargesHaveOnePPPerRate is true when no two consumption tax charges have
 // the same percent.
 func chargesHaveOnePPPerRate(val any) bool {
