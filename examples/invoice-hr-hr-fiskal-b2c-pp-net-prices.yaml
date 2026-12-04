@@ -1,8 +1,7 @@
-# The bar receipt of the pp-excluded example, with prices without VAT, as
-# an ERP sends them: 2 x 3.20. GOBL adds VAT and the consumption tax (PP)
-# on top, on the same base: base 6.40, VAT 1.60, PP 0.19, total 8.19.
-# Without prices_include, no price can include PP, so the drink's PP needs
-# no hr-fiskal-pp.
+# The bar receipt of the pp-bar example, with prices without VAT, as an ERP
+# sends them: 2 x 3.20. GOBL adds VAT on the lines and the consumption tax
+# (PP) charge on the drinks' amount without VAT, the same base: base 6.40,
+# VAT 1.60, PP 0.19, total 8.19.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -42,8 +41,14 @@ lines:
     taxes:
       - cat: VAT
         rate: general
-      - cat: PP
-        percent: "3%"
+
+# The consumption tax: 3 % of the drinks' amount without VAT.
+charges:
+  - reason: "Porez na potrošnju"
+    base: "6.40"
+    percent: "3%"
+    ext:
+      hr-fiskal-tax-category: "PP"
 
 payment:
   advances:

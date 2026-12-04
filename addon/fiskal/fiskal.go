@@ -93,23 +93,22 @@ func newAddon() *tax.AddonDef {
 				invoices, with no VAT breakdown.
 
 				A drink served by a catering business also pays the consumption
-				tax (porez na potrošnju): its line has the tax PP next to VAT, with
-				the municipality's rate, from 0 to 3 %. Both taxes have the same
-				base, the price without VAT, so a menu price includes both.
-				prices_include names VAT only, so with prices_include VAT each PP
-				says whether the line's price includes it, in hr-fiskal-pp:
-				included-in-price for a menu price, or excluded-from-price to
-				add PP on top. The addon takes PP out of an included price,
-				which then holds only VAT (30.00 × 1.25 / 1.28 for 25 % VAT and
-				3 % PP), and sets excluded-from-price. A discount or charge with
-				PP, on a line or on the whole invoice, says the same of its
-				amount. GOBL then works out both taxes, and the total is the
-				menu price. With prices without VAT, PP is added on top and the
-				extension is not needed.
+				tax (porez na potrošnju, PP), at the municipality's rate, from 0
+				to 3 %. PP is a charge on the whole invoice, with no taxes, the
+				hr-fiskal-tax-category extension set to PP, the rate as its
+				percent and the drinks' amount without VAT as its base; GOBL
+				works out its amount. PP is not part of the VAT base, and has the
+				same base as VAT, so a menu price that includes both is the net
+				price x (1 + VAT + PP). With prices_include VAT, a drink's price
+				must include VAT only: for a menu price, menu price x (1 + VAT) /
+				(1 + VAT + PP), such as 30.00 x 1.25 / 1.28. The rules refuse PP
+				as a tax of a line, discount or charge, and allow one PP charge
+				for each rate.
 
 				A fee that is not a tax, such as the deposit on a bottle or can
-				(povratna naknada), is a charge without taxes. CIS receives it by
-				its name, the charge's reason, and its amount.
+				(povratna naknada), is a charge without taxes and without
+				hr-fiskal-tax-category. CIS receives it by its name, the charge's
+				reason, and its amount.
 
 				CIS receives the amounts in euros. An invoice in another currency
 				must give an exchange rate to EUR, and is converted with it when
@@ -132,8 +131,8 @@ func newAddon() *tax.AddonDef {
 				numbered, so that no number is lost (the sequence must have no
 				gaps, Art. 9(2) of the Fiscalization Act). Credit notes and other
 				corrections, negative totals, taxes other than VAT and PP (such
-				as a charge with the key tax), and reverse charge are not
-				supported yet. A rounding amount, a discount without VAT and a
+				as a fee with the key tax), and reverse charge are not supported
+				yet. A rounding amount, a discount without VAT and a
 				line without VAT are never accepted: the invoice request has no
 				element for them, and CIS checks that the total is the sum of
 				the tax breakdowns and fees. A line with no VAT to charge uses

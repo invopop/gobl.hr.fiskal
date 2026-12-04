@@ -322,46 +322,109 @@ func TestExemptAndOutsideScope(t *testing.T) {
 	assert.Equal(t, "10.65", r.Total)
 }
 
-// drinkWithPP makes the invoice two drinks with VAT and a 3 % consumption
-// tax, as a bar receipt: 2 × 4.00 on the menu, which includes both taxes,
-// so a net price of 4.00 / 1.28.
-func drinkWithPP(inv *bill.Invoice, vat *tax.Combo) {
+// ppCharge is the consumption tax as a charge on the whole invoice: rate
+// percent on base, the amount without VAT of the drinks it taxes.
+func ppCharge(base string, percent num.Percentage) *bill.Charge {
+	b, err := num.AmountFromString(base)
+	if err != nil {
+		panic(err)
+	}
+	return &bill.Charge{
+		Reason:  "Porez na potrošnju",
+		Base:    &b,
+		Percent: &percent,
+		Ext:     tax.ExtensionsOf(cbc.CodeMap{fiskal.ExtKeyTaxCategory: fiskal.TaxLabelPP}),
+	}
+}
+
+// drinksWithPPCharge makes the invoice two drinks with VAT, as a bar
+// receipt: 2 × 4.00 on the menu, which includes VAT and a 3 % PP, so a net
+// price of 4.00 / 1.28, and PP as a charge on their net amount.
+func drinksWithPPCharge(inv *bill.Invoice, vat *tax.Combo) {
 	inv.Tax.PricesInclude = ""
 	inv.Lines = []*bill.Line{{
 		Quantity: num.MakeAmount(2, 0),
 		Item:     &org.Item{Name: "Pelinkovac 0,03 l", Price: num.NewAmount(3125, 3)},
-		Taxes:    tax.Set{vat, {Category: hr.TaxCategoryPP, Percent: num.NewPercentage(3, 2)}},
+		Taxes:    tax.Set{vat},
 	}}
+	inv.Charges = []*bill.Charge{ppCharge("6.25", num.MakePercentage(3, 2))}
 }
 
-// The consumption tax has the same base as VAT, and the total holds both
-// taxes, as on a real receipt of a Trogir bar (Feb 2025).
-func TestConsumptionTax(t *testing.T) {
+// The consumption tax charge goes to Pnp, apart from VAT, and the total
+// holds both taxes, as on a real receipt of a Trogir bar (Feb 2025): CIS
+// checks that the total is the VAT bases, VAT and PP (check v166).
+func TestConsumptionTaxCharge(t *testing.T) {
 	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
-	drinkWithPP(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
+	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
 	require.NoError(t, inv.Calculate())
 	require.NoError(t, rules.Validate(inv))
 	r, err := FromInvoice(inv, testKey(t))
 	require.NoError(t, err)
 	assert.Equal(t, []*Tax{{Rate: "25.00", Base: "6.25", Amount: "1.56"}}, r.VAT)
 	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "6.25", Amount: "0.19"}}, r.ConsumptionTax)
+	assert.Empty(t, r.Fees)
+	assert.Empty(t, r.VATExemptAmount)
+	assert.Empty(t, r.NotSubjectAmount)
 	assert.Equal(t, "8.00", r.Total)
 }
 
-// An issuer not registered for VAT pays the consumption tax too, so CIS
-// gets it without the VAT breakdown.
-func TestSmallTaxpayerConsumptionTax(t *testing.T) {
+// Each rate is its own Pnp entry, next to a fee, which stays a fee.
+func TestConsumptionTaxChargesAtTwoRates(t *testing.T) {
 	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
-	notRegistered(inv)
-	drinkWithPP(inv, &tax.Combo{Category: tax.CategoryVAT, Key: tax.KeyExempt})
+	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
+	inv.Charges = []*bill.Charge{
+		ppCharge("4.00", num.MakePercentage(3, 2)),
+		{Amount: num.MakeAmount(20, 2), Reason: "Povratna naknada"},
+		ppCharge("2.00", num.MakePercentage(15, 3)),
+	}
 	require.NoError(t, inv.Calculate())
 	require.NoError(t, rules.Validate(inv))
 	r, err := FromInvoice(inv, testKey(t))
 	require.NoError(t, err)
+	assert.Equal(t, []*Tax{
+		{Rate: "3.00", Base: "4.00", Amount: "0.12"},
+		{Rate: "1.50", Base: "2.00", Amount: "0.03"},
+	}, r.ConsumptionTax)
+	assert.Equal(t, []*Fee{{Name: "Povratna naknada", Amount: "0.20"}}, r.Fees)
+	assert.Equal(t, []*Tax{{Rate: "25.00", Base: "6.25", Amount: "1.56"}}, r.VAT)
+	assert.Equal(t, "8.16", r.Total) // 6.25 + 1.5625 + 0.12 + 0.03 + 0.20
+}
+
+// An issuer not registered for VAT pays the consumption tax too, so CIS
+// gets the PP charge without the VAT breakdown, as with the PP tax.
+func TestSmallTaxpayerConsumptionTaxCharge(t *testing.T) {
+	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	notRegistered(inv)
+	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Key: tax.KeyExempt})
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	assert.False(t, r.InVATSystem)
 	assert.Empty(t, r.VAT)
 	assert.Empty(t, r.VATExemptAmount)
+	assert.Empty(t, r.Fees)
 	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "6.25", Amount: "0.19"}}, r.ConsumptionTax)
 	assert.Equal(t, "6.44", r.Total)
+}
+
+// An invoice in another currency sends its PP charge in euros too: its
+// base as well as its amount.
+func TestConsumptionTaxChargeInAnotherCurrency(t *testing.T) {
+	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
+	inv.Currency = "USD"
+	inv.ExchangeRates = []*currency.ExchangeRate{{From: "USD", To: "EUR", Amount: num.MakeAmount(8, 1)}}
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	// USD 6.25 at 0.8 is EUR 5.00: 1.25 VAT and 0.15 PP.
+	assert.Equal(t, []*Tax{{Rate: "25.00", Base: "5.00", Amount: "1.25"}}, r.VAT)
+	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "5.00", Amount: "0.15"}}, r.ConsumptionTax)
+	assert.Equal(t, "6.40", r.Total)
+	assert.Equal(t, "6.25", inv.Charges[0].Base.String(), "the caller's invoice keeps its currency")
+	assert.Equal(t, "8.00", inv.Totals.Payable.String(), "the caller's invoice keeps its totals")
 }
 
 // A charge without taxes, such as a bottle deposit, is a fee (Naknada): it
@@ -421,6 +484,27 @@ func TestAnotherCurrency(t *testing.T) {
 	assert.Equal(t, "91.88", r.Total)
 	assert.Equal(t, currency.Code("USD"), inv.Currency)
 	assert.Equal(t, "105.00", inv.Totals.Payable.String())
+}
+
+// A discount given as a percent of a base of its own is converted to euros
+// with its base, which GOBL's ConvertInto leaves in the invoice's currency.
+func TestDiscountBaseInAnotherCurrency(t *testing.T) {
+	inv := loadExample(t, "business-buyer-card.json").Extract().(*bill.Invoice)
+	inv.Currency = "USD"
+	inv.ExchangeRates = []*currency.ExchangeRate{{From: "USD", To: "EUR", Amount: num.MakeAmount(8, 1)}}
+	inv.Discounts = []*bill.Discount{{
+		Reason:  "Promo",
+		Base:    num.NewAmount(5000, 2),
+		Percent: num.NewPercentage(10, 2),
+		Taxes:   inv.Lines[0].Taxes,
+	}}
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	// USD 100.00 - 10 % of USD 50.00 is USD 95.00, EUR 76.00.
+	assert.Equal(t, []*Tax{{Rate: "5.00", Base: "76.00", Amount: "3.80"}}, r.VAT)
+	assert.Equal(t, "79.80", r.Total)
 }
 
 func TestBuyerOIBNotWithTransfer(t *testing.T) {

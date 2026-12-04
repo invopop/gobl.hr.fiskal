@@ -59,7 +59,6 @@ func normalizeInvoice(inv *bill.Invoice) {
 	if inv.Series == cbc.CodeEmpty {
 		inv.Series = Series(inv.Tax.Ext)
 	}
-	removeIncludedPP(inv)
 }
 
 // normalizeCode removes the leading zeros of a code made only of digits,
@@ -255,47 +254,54 @@ func billInvoiceRules() *rules.Set {
 				is.Func("no rounding", totalsHaveNoRounding),
 			),
 		),
-		// With prices that include VAT, a till must say whether a drink's
-		// price also includes PP: GOBL would otherwise add PP on top of a
-		// menu price that already holds it, and charge more than the menu.
-		// The same goes for a discount or charge on the whole invoice.
-		rules.When(is.Func("prices include VAT", pricesIncludeVAT),
-			rules.Field("lines",
-				rules.Each(
-					rules.Field("taxes",
-						rules.Assert("28", fmt.Sprintf("invoice line with PP needs %s when prices include VAT: say whether the price includes PP", ExtKeyPP),
-							is.Func("PP says whether the price includes it", ppStatesPrice),
-						),
-					),
-				),
-			),
-			rules.Field("discounts",
-				rules.Each(
-					rules.Field("taxes",
-						rules.Assert("32", fmt.Sprintf("invoice discount with PP needs %s when prices include VAT: say whether the amount includes PP", ExtKeyPP),
-							is.Func("PP says whether the amount includes it", ppStatesPrice),
-						),
-					),
-				),
-			),
-			rules.Field("charges",
-				rules.Each(
-					rules.Field("taxes",
-						rules.Assert("33", fmt.Sprintf("invoice charge with PP needs %s when prices include VAT: say whether the amount includes PP", ExtKeyPP),
-							is.Func("PP says whether the amount includes it", ppStatesPrice),
-						),
-					),
-				),
-			),
-		),
-		// A charge without taxes is a fee, such as a bottle deposit, which
-		// racun reports by its name and amount (Naknada). The name is the
-		// charge's reason, up to the 100 characters NazivN takes. A charge
-		// with the key tax, such as the motor vehicle tax (PPMV), is a tax,
-		// not a fee: it belongs in OstaliPor, which racun does not support
-		// yet (EU3-34).
+		// The consumption tax (PP) is a charge on the whole invoice, labelled
+		// PP in hr-fiskal-tax-category, as hr-eracun-v1 writes it. GOBL works
+		// out its amount from its percent and base, and racun sends each one
+		// as a Pnp entry, with no other check: these rules are the only one.
+		//
+		// PP is not part of the VAT base, so the charge has no taxes. CIS
+		// receives one entry for each rate, so the drinks at one rate share
+		// one charge: two charges would round twice, and CIS would get a
+		// total that is not the sum of its entries (check v166).
 		rules.Field("charges",
+			rules.Assert("41", "invoice charges must have one consumption tax (PP) charge for each rate, with the amount without VAT of all its drinks as its base: CIS receives one Pnp entry for each rate",
+				is.Func("one PP charge per rate", chargesHaveOnePPPerRate),
+			),
 			rules.Each(
+				rules.Field("ext",
+					rules.Assert("36", fmt.Sprintf("invoice charge ext %s must be %s, the consumption tax", ExtKeyTaxCategory, TaxLabelPP),
+						tax.ExtensionHasValidCode(ExtKeyTaxCategory),
+					),
+				),
+				rules.When(is.Func("consumption tax", chargeIsConsumptionTax),
+					rules.Field("taxes",
+						rules.Assert("37", "invoice charge with the consumption tax (PP) must have no taxes: PP is not part of the VAT base, and CIS receives it apart (Pnp)",
+							is.Empty,
+						),
+					),
+					rules.Field("percent",
+						rules.Assert("38", "invoice charge with the consumption tax (PP) requires the municipality's rate as its percent, from 0 to 3 %: CIS refuses other rates (errors 183 and 184)",
+							is.Present, is.Func("allowed PP percent", ppPercentAllowed),
+						),
+					),
+					rules.Field("base",
+						rules.Assert("39", "invoice charge with the consumption tax (PP) requires a base greater than zero: the amount without VAT of the drinks it taxes (Pnp Osnovica); corrections are not supported yet",
+							is.Present, is.Func("positive PP base", ppBasePositive),
+						),
+					),
+					rules.Field("informative",
+						rules.Assert("40", "invoice charge with the consumption tax (PP) must not be informative: CIS receives it as part of the total",
+							is.Empty,
+						),
+					),
+				),
+				// A charge without taxes and without a tax label is a fee,
+				// such as a bottle deposit, which racun reports by its name
+				// and amount (Naknada). The name is the charge's reason, up
+				// to the 100 characters NazivN takes. A charge with the key
+				// tax, such as the motor vehicle tax (PPMV), is a tax, not a
+				// fee: it belongs in OstaliPor, which racun does not support
+				// yet (EU3-34).
 				rules.When(is.Func("fee", chargeIsFee),
 					rules.Field("reason",
 						rules.Assert("26", "invoice charge without taxes is a fee and needs a reason of up to 100 characters: CIS takes it as the fee's name (NazivN)",
@@ -321,6 +327,17 @@ func billInvoiceRules() *rules.Set {
 		),
 		rules.Field("lines",
 			rules.Each(
+				// PP is a tax on the drinks the invoice sells, which CIS
+				// receives as one entry for each rate, not per line.
+				rules.Field("charges",
+					rules.Each(
+						rules.Field("ext",
+							rules.Assert("42", fmt.Sprintf("invoice line charge must not have %s: the consumption tax (PP) is a charge on the whole invoice", ExtKeyTaxCategory),
+								tax.ExtensionsExclude(ExtKeyTaxCategory),
+							),
+						),
+					),
+				),
 				rules.Field("taxes",
 					rules.Assert("23", "invoice line requires VAT, with the key exempt or outside-scope when no VAT applies: the invoice request has no element for a line without VAT",
 						is.Present, is.Func("has VAT", taxesHaveVAT),
@@ -340,27 +357,24 @@ var allowedVATPercents = []num.Percentage{
 	num.MakePercentage(25, 2),
 }
 
-// maxPPPercent is the highest consumption tax rate: a municipality sets its
-// rate up to 3 % (Local Taxes Act, Art. 24), and CIS refuses a higher one
-// (error 184, spec v2.7, p. 22).
-var maxPPPercent = num.MakePercentage(3, 2)
-
 // taxComboRules refuse the taxes that the racun conversion does not support
 // yet, for the same reason as rules 18 to 23 of the invoice: taxes other
-// than VAT and the consumption tax (PP), and reverse charge, whose report to
-// CIS is still to confirm. Rules 03 and 04 refuse a rate that CIS refuses
-// (errors 182 to 184), as the invoice would be numbered and then never
-// fiscalized.
+// than VAT, and reverse charge, whose report to CIS is still to confirm.
+// Rule 03 refuses a rate that CIS refuses (error 182), as the invoice would
+// be numbered and then never fiscalized.
 //
-// PP goes on each line of a drink, next to its VAT: both taxes have the same
-// base, the price without VAT (Local Taxes Act, Art. 23(2)). The regime
-// gives PP no rates, as each municipality sets its own, so the line gives
-// the percent.
+// The consumption tax (PP) is a charge on the whole invoice, not a tax of a
+// line, discount or charge. Rule 01 lets the hr regime's PP category
+// through so that rule 06 refuses it with a message that says how to write
+// it.
 func taxComboRules() *rules.Set {
 	return rules.For(new(tax.Combo),
 		rules.Field("cat",
-			rules.Assert("01", "tax category must be VAT or PP: other taxes are not supported yet",
+			rules.Assert("01", "tax category must be VAT: other taxes are not supported yet",
 				is.In(tax.CategoryVAT, hr.TaxCategoryPP),
+			),
+			rules.Assert("06", fmt.Sprintf("consumption tax (PP) must not be a tax category: write it as a charge on the whole invoice with %s %s, the municipality's rate as its percent and the drinks' amount without VAT as its base", ExtKeyTaxCategory, TaxLabelPP),
+				is.Func("not PP", categoryNotPP),
 			),
 		),
 		rules.Field("key",
@@ -372,21 +386,6 @@ func taxComboRules() *rules.Set {
 			rules.Field("percent",
 				rules.AssertIfPresent("03", "VAT percent must be 0, 5, 13 or 25 %: CIS refuses other rates (error 182)",
 					is.Func("allowed VAT percent", percentAllowed),
-				),
-			),
-		),
-		rules.When(is.Func("category is PP", taxComboIsPP),
-			rules.Field("percent",
-				rules.Assert("04", "consumption tax (PP) needs a percent from 0 to 3 %: CIS refuses other rates (errors 183 and 184)",
-					is.Func("allowed PP percent", ppPercentAllowed),
-				),
-			),
-			// The normalizer takes PP out of an amount only for
-			// included-in-price, so any other value would add PP on top of a
-			// menu price that already holds it.
-			rules.Field("ext",
-				rules.Assert("05", fmt.Sprintf("consumption tax (PP) ext %s must be %s or %s", ExtKeyPP, PPIncludedInPrice, PPExcludedFromPrice),
-					tax.ExtensionHasValidCode(ExtKeyPP),
 				),
 			),
 		),
@@ -419,10 +418,10 @@ func percentAllowed(val any) bool {
 }
 
 // IsFee reports whether a charge is a fee (Naknada): a charge without taxes
-// that adds to the total. An informative charge adds nothing, so it is not
-// one.
+// that adds to the total and is not the consumption tax. An informative
+// charge adds nothing, so it is not one.
 func IsFee(c *bill.Charge) bool {
-	return c != nil && !c.Informative && len(c.Taxes) == 0
+	return c != nil && !c.Informative && len(c.Taxes) == 0 && !IsConsumptionTax(c)
 }
 
 func keyNotTax(val any) bool {
@@ -435,14 +434,9 @@ func chargeIsFee(val any) bool {
 	return ok && IsFee(c)
 }
 
-func ppPercentAllowed(val any) bool {
-	p, ok := val.(*num.Percentage)
-	return ok && p != nil && !p.IsNegative() && p.Compare(maxPPPercent) <= 0
-}
-
-// taxesHaveVAT is true when the set has a VAT combo. PP alone is not
-// enough: with no VAT, the amount is in the total but in no VAT breakdown,
-// and CIS refuses the invoice (check v166).
+// taxesHaveVAT is true when the set has a VAT combo. With no VAT, the
+// amount is in the total but in no VAT breakdown, and CIS refuses the
+// invoice (check v166).
 func taxesHaveVAT(val any) bool {
 	ts, ok := val.(tax.Set)
 	return ok && ts.Get(tax.CategoryVAT) != nil
@@ -451,11 +445,6 @@ func taxesHaveVAT(val any) bool {
 func taxComboIsVAT(val any) bool {
 	tc, ok := val.(*tax.Combo)
 	return ok && tc != nil && tc.Category == tax.CategoryVAT
-}
-
-func taxComboIsPP(val any) bool {
-	tc, ok := val.(*tax.Combo)
-	return ok && tc != nil && tc.Category == hr.TaxCategoryPP
 }
 
 func keyNotReverseCharge(val any) bool {

@@ -143,14 +143,67 @@ func inEuros(inv *bill.Invoice) (*bill.Invoice, error) {
 		return inv, nil
 	}
 	// ConvertInto calculates its receiver again, so it gets a copy. The
-	// invoice is calculated already, so the copy's shared parts do not
-	// change.
+	// copy's bases are in euros before its currency is, so that first
+	// calculation gives wrong totals. The copy gets totals of its own, so the
+	// caller's invoice keeps its totals. The lines stay shared: their amounts
+	// don't depend on the bases.
 	c := *inv
+	c.Totals = nil
+	if ex := currency.MatchExchangeRate(inv.ExchangeRates, inv.Currency, currency.EUR); ex != nil {
+		c.Charges = chargeBasesInto(ex, inv.Charges)
+		c.Discounts = discountBasesInto(ex, inv.Discounts)
+	}
 	eur, err := c.ConvertInto(currency.EUR)
 	if err != nil {
 		return nil, fmt.Errorf("currency %q %w: CIS receives euros: %s", inv.Currency, ErrInvalid, err)
 	}
 	return eur, nil
+}
+
+// GOBL's ConvertInto converts the amount of a charge or discount but not
+// its base, and then works out a percent's amount again from the base. A
+// consumption tax charge always has a base, so without these its amount,
+// and the base CIS receives, would stay in the invoice's currency.
+// invopop/gobl#1054 fixes ConvertInto; drop these once a GOBL release has
+// it.
+
+// chargeBasesInto provides copies of the charges with their bases in the
+// exchange rate's currency, as GOBL converts an amount.
+func chargeBasesInto(ex *currency.ExchangeRate, charges []*bill.Charge) []*bill.Charge {
+	out := make([]*bill.Charge, len(charges))
+	for i, c := range charges {
+		out[i] = c
+		if c != nil && c.Base != nil {
+			c2 := *c
+			c2.Base = baseInto(ex, *c.Base)
+			out[i] = &c2
+		}
+	}
+	return out
+}
+
+// discountBasesInto provides copies of the discounts with their bases in
+// the exchange rate's currency, as GOBL converts an amount.
+func discountBasesInto(ex *currency.ExchangeRate, discounts []*bill.Discount) []*bill.Discount {
+	out := make([]*bill.Discount, len(discounts))
+	for i, d := range discounts {
+		out[i] = d
+		if d != nil && d.Base != nil {
+			d2 := *d
+			d2.Base = baseInto(ex, *d.Base)
+			out[i] = &d2
+		}
+	}
+	return out
+}
+
+// currencyConversionAccuracy is the number of decimal places GOBL adds to an
+// amount before it converts it into another currency.
+const currencyConversionAccuracy = 2
+
+func baseInto(ex *currency.ExchangeRate, base num.Amount) *num.Amount {
+	b := base.Upscale(currencyConversionAccuracy).Multiply(ex.Amount)
+	return &b
 }
 
 // operatorOIB is the OIB of the supplier person with the operator key.
@@ -180,20 +233,20 @@ func number(inv *bill.Invoice) *Number {
 	}
 }
 
-// addConsumptionTax adds the consumption tax (Pnp): one entry per rate. The
-// addon rules give every PP line a percent. An issuer outside the VAT
-// system pays it too, so dropVATBreakdown keeps it.
+// addConsumptionTax adds the consumption tax charges (Pnp), each as one
+// entry with its rate, base and amount. The addon rules give each one a
+// percent and a base, and allow one for each rate. PP is not part of the
+// VAT base, so the charges are in no VAT breakdown. An issuer outside the
+// VAT system pays PP too, so dropVATBreakdown keeps them.
 func addConsumptionTax(r *Invoice, inv *bill.Invoice) {
-	pp := inv.Totals.Taxes.Category(hr.TaxCategoryPP)
-	if pp == nil {
-		return
-	}
-	for _, rate := range pp.Rates {
-		r.ConsumptionTax = append(r.ConsumptionTax, &Tax{
-			Rate:   percent(*rate.Percent),
-			Base:   amount(rate.Base),
-			Amount: amount(rate.Amount),
-		})
+	for _, c := range inv.Charges {
+		if fiskal.IsConsumptionTax(c) {
+			r.ConsumptionTax = append(r.ConsumptionTax, &Tax{
+				Rate:   percent(*c.Percent),
+				Base:   amount(*c.Base),
+				Amount: amount(c.Amount),
+			})
+		}
 	}
 }
 

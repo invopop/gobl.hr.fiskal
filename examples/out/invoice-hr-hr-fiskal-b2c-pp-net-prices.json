@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "f45e2686d7b355c880ef02014ee50457da9c5d464672db9c893ac6bb102bd2f8"
+			"val": "ae590cc45e084edd1891922dc4ec09a5049a45be9b5348b670c8d437fd9d5955"
 		}
 	},
 	"doc": {
@@ -70,13 +70,21 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
-					},
-					{
-						"cat": "PP",
-						"percent": "3%"
 					}
 				],
 				"total": "6.40"
+			}
+		],
+		"charges": [
+			{
+				"i": 1,
+				"reason": "Porez na potrošnju",
+				"base": "6.40",
+				"percent": "3%",
+				"amount": "0.19",
+				"ext": {
+					"hr-fiskal-tax-category": "PP"
+				}
 			}
 		],
 		"payment": {
@@ -91,7 +99,8 @@
 		},
 		"totals": {
 			"sum": "6.40",
-			"total": "6.40",
+			"charge": "0.19",
+			"total": "6.59",
 			"taxes": {
 				"categories": [
 					{
@@ -108,22 +117,11 @@
 							}
 						],
 						"amount": "1.60"
-					},
-					{
-						"code": "PP",
-						"rates": [
-							{
-								"base": "6.40",
-								"percent": "3%",
-								"amount": "0.19"
-							}
-						],
-						"amount": "0.19"
 					}
 				],
-				"sum": "1.79"
+				"sum": "1.60"
 			},
-			"tax": "1.79",
+			"tax": "1.60",
 			"total_with_tax": "8.19",
 			"payable": "8.19",
 			"advance": "8.19",
