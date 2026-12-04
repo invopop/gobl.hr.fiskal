@@ -164,6 +164,8 @@ func inEuros(inv *bill.Invoice) (*bill.Invoice, error) {
 // its base, and then works out a percent's amount again from the base. A
 // consumption tax charge always has a base, so without these its amount,
 // and the base CIS receives, would stay in the invoice's currency.
+// invopop/gobl#1054 fixes ConvertInto; drop these once a GOBL release has
+// it.
 
 // chargeBasesInto provides copies of the charges with their bases in the
 // exchange rate's currency, as GOBL converts an amount.
