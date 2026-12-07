@@ -2,9 +2,7 @@ package fiskal
 
 import (
 	"github.com/invopop/gobl/bill"
-	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/num"
-	"github.com/invopop/gobl/regimes/hr"
 )
 
 // The consumption tax (porez na potrošnju, PP) is a local tax on drinks
@@ -16,9 +14,9 @@ import (
 // The invoice carries PP as a charge on the whole invoice, with no taxes,
 // labelled PP in ExtKeyTaxCategory: the shape hr-eracun-v1 uses. The charge
 // gives the municipality's rate as its percent and the drinks' amount
-// without VAT as its base, and GOBL works out its amount. The hr regime's
-// PP tax category, a tax of the line, is refused, so that one invoice can't
-// carry PP twice.
+// without VAT as its base, and GOBL works out its amount. The hr regime has
+// no PP tax category (removed in gobl v0.513.0), so an invoice can't carry
+// PP twice.
 
 // maxPPPercent is the highest consumption tax rate: a municipality sets its
 // rate up to 3 % (Local Taxes Act, Art. 24), and CIS refuses a higher one
@@ -68,9 +66,4 @@ func chargesHaveOnePPPerRate(val any) bool {
 		seen = append(seen, *c.Percent)
 	}
 	return true
-}
-
-func categoryNotPP(val any) bool {
-	cat, ok := val.(cbc.Code)
-	return !ok || cat != hr.TaxCategoryPP
 }

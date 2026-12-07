@@ -53,8 +53,7 @@ const (
 // Taxes a charge can carry (ExtKeyTaxCategory)
 const (
 	// TaxLabelPP marks a charge as the consumption tax (porez na potrošnju,
-	// Pnp). The hr regime's tax category of the same code, hr.TaxCategoryPP,
-	// is a tax of a line, which this addon refuses.
+	// Pnp).
 	TaxLabelPP cbc.Code = "PP"
 )
 

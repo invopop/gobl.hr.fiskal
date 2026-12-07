@@ -8,7 +8,6 @@ import (
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
-	"github.com/invopop/gobl/regimes/hr"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/tax"
 	"github.com/stretchr/testify/assert"
@@ -69,7 +68,6 @@ func TestConsumptionTaxCharge(t *testing.T) {
 		assert.True(t, fiskal.IsConsumptionTax(inv.Charges[0]))
 		base, vat := categoryTotal(t, inv, tax.CategoryVAT)
 		assert.Equal(t, []string{"6.25", "1.56"}, []string{base, vat}, "PP is not part of the VAT base")
-		assert.Nil(t, inv.Totals.Taxes.Category(hr.TaxCategoryPP))
 		assert.Equal(t, "8.00", inv.Totals.Payable.String())
 	})
 	t.Run("prices without VAT", func(t *testing.T) {
@@ -190,14 +188,13 @@ func TestConsumptionTaxChargeRules(t *testing.T) {
 	})
 }
 
-// The consumption tax as a tax category of the hr regime is refused
-// wherever a tax set is: rule 06 says to write it as a charge.
+// The hr regime has no PP tax category since gobl v0.513.0, so GOBL refuses
+// the consumption tax in a tax set, wherever it is, before the addon's rules.
 func TestConsumptionTaxCategoryRefused(t *testing.T) {
-	ppFault := rules.GOBL.Add(fiskal.Namespace).Add("TAX-COMBO").Add("06")
 	vatAndPP := func() tax.Set {
 		return tax.Set{
 			{Category: tax.CategoryVAT, Rate: tax.RateGeneral},
-			{Category: hr.TaxCategoryPP, Percent: &threePercent},
+			{Category: ppCategory, Percent: &threePercent},
 		}
 	}
 	tests := []struct {
@@ -213,7 +210,7 @@ func TestConsumptionTaxCategoryRefused(t *testing.T) {
 		}},
 		{"on a charge labelled PP", func(inv *bill.Invoice) {
 			c := ppCharge("5.00", threePercent)
-			c.Taxes = tax.Set{{Category: hr.TaxCategoryPP, Percent: &threePercent}}
+			c.Taxes = tax.Set{{Category: ppCategory, Percent: &threePercent}}
 			inv.Charges = []*bill.Charge{c}
 		}},
 	}
@@ -221,12 +218,13 @@ func TestConsumptionTaxCategoryRefused(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			inv := testInvoice()
 			tt.edit(inv)
-			require.NoError(t, inv.Calculate())
-			faults := rules.Validate(inv)
-			require.Error(t, faults)
-			assert.True(t, faults.HasCode(ppFault), "got %s", faults)
-			assert.Contains(t, faults.Error(), "hr-fiskal-tax-category PP")
-			assert.False(t, faults.HasCode(rules.GOBL.Add(fiskal.Namespace).Add("TAX-COMBO").Add("01")), "PP gets its own message only, got %s", faults)
+			err := inv.Calculate()
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "invalid-category: 'PP' not defined in regime")
 		})
 	}
 }
+
+// ppCategory is the code the hr regime gave the consumption tax as a tax
+// category before gobl v0.513.0 removed it (invopop/gobl#1055).
+const ppCategory cbc.Code = "PP"
