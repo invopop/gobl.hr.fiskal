@@ -59,8 +59,16 @@ import (
 
 Declare `hr-fiskal-b2c-v1` on an invoice and `Calculate` + `Validate` will
 run the addon's normalization and rules. To fiscalize it, build the
-invoice with `racun.NewInvoice`, wrap it with `racun.NewRequest`, send it
+invoice with `racun.NewInvoice`, wrap it with `Client.NewRequest`, send it
 with `Client.Fiscalize`, and add the stamps with `racun.AddStamps`.
+
+`racun.Config` can give the client an `HTTPClient`, such as one with the
+caller's timeout or instrumentation, and a `Clock`, the time it checks
+certificates at and sends requests at. Without them it uses an HTTP client
+that trusts only the FINA chain of its environment, and the host's clock.
+An `http.Transport` of the caller's is copied and made to trust that chain
+only; another `RoundTripper` decides itself which certificates it trusts.
+The client never follows a redirect.
 
 > **Note**: `hr-fiskal-b2c-v1` is not yet in GOBL core's approved
 > external-addon registry. It is added there once this module is released.
@@ -257,9 +265,8 @@ The rules:
 - An invoice has one PP charge for each rate. The integrator adds up the
   base of all the drinks at that rate.
 - PP goes on a charge on the whole invoice only, not on a line charge.
-- PP as a tax, the `PP` tax category of GOBL's `hr` regime, is refused on a
-  line, a discount and a charge, with a message that says to write it as a
-  charge.
+- PP is never a tax category: GOBL's `hr` regime has none since gobl
+  v0.513.0, so GOBL refuses `PP` in a tax set.
 
 The integrator works out the base. The addon does not check it against the
 lines, as it can't tell a drink from food. A discount on the whole invoice
@@ -362,26 +369,12 @@ holds `Greske` (errors), each with a code and a message.
 
 ## Development
 
-### Dependencies not yet released
+### Releases
 
-gobl is pinned to an unreleased commit, through its pseudo-version in
-`require`. A `require` line also applies to every module that imports this
-one, so gov-hr gets the same gobl without a `replace` of its own. Other
-Invopop modules do the same on `main`, such as gov-fr with gobl.cii.
-
-| Module | Waits for | Pinned to | Then |
-| --- | --- | --- | --- |
-| `github.com/invopop/gobl` | the `hr` regime (branch `eu3-18-hr-regime`, which [invopop/gobl#724](https://github.com/invopop/gobl/pull/724) carries) | commit `d8b87c99` | require the gobl release that includes it |
-
-To follow a newer commit of the branch, run
-`go get github.com/invopop/gobl@<commit>` then `go mod tidy`. To work against
-a local checkout instead, add a `replace` that points at its path, and don't
-commit it: a `replace` applies only when this module itself is built, not in
-the modules that import it.
-
-Add the `release.yaml` workflow of the other GOBL modules once gobl is pinned
-to a release: it tags every push to `main`, and no tagged version should
-depend on an unreleased gobl commit.
+Each push to `main` tags a new patch version and publishes a GitHub release
+with notes generated from the merged pull requests (`release.yaml`, the same
+workflow as the other GOBL modules). gobl is required at a released version,
+so no tagged version depends on an unreleased gobl commit.
 
 ### Tests
 

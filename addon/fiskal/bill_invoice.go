@@ -368,17 +368,14 @@ var allowedVATPercents = []num.Percentage{
 // be numbered and then never fiscalized.
 //
 // The consumption tax (PP) is a charge on the whole invoice, not a tax of a
-// line, discount or charge. Rule 01 lets the hr regime's PP category
-// through so that rule 06 refuses it with a message that says how to write
-// it.
+// line, discount or charge. The hr regime has no PP tax category since gobl
+// v0.513.0 (invopop/gobl#1055), so GOBL itself refuses PP in a tax set, and
+// rule 06, which gave that category its own message, is gone.
 func taxComboRules() *rules.Set {
 	return rules.For(new(tax.Combo),
 		rules.Field("cat",
 			rules.Assert("01", "tax category must be VAT: other taxes are not supported yet",
-				is.In(tax.CategoryVAT, hr.TaxCategoryPP),
-			),
-			rules.Assert("06", fmt.Sprintf("consumption tax (PP) must not be a tax category: write it as a charge on the whole invoice with %s %s, the municipality's rate as its percent and the drinks' amount without VAT as its base", ExtKeyTaxCategory, TaxLabelPP),
-				is.Func("not PP", categoryNotPP),
+				is.In(tax.CategoryVAT),
 			),
 		),
 		rules.Field("key",
