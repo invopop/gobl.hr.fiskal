@@ -38,7 +38,10 @@ lives in [gobl.hr.eracun](https://github.com/invopop/gobl.hr.eracun).
   and sends it to CIS, checking CIS's signed answer for the JIR. `AddStamps`
   adds the ZKI, the JIR and the QR code URL to the envelope. The conversion
   expects a calculated, valid and numbered invoice: the addon rules are the
-  only check on its content, and `racun` does not repeat them.
+  only check on its content, and `racun` does not repeat them. It takes the
+  issuer's OIB from the FINA certificate: from its `organizationIdentifier`
+  (`HR` and the OIB), or, in FINA's earlier fiscalization certificates, which
+  have none, from the end of the organization name (`NAME HR` and the OIB).
 - `ca/` — the FINA CA certificates that CIS clients trust, embedded: the demo
   chain for CIS test and the production chain for production CIS. FINA's CAs
   are not in the system certificate store, and the CIS servers send their
@@ -414,6 +417,7 @@ unset CIS_TEST_PASSWORD
 ## Sources
 
 - Fiskalizacija računa u krajnjoj potrošnji, tehnička specifikacija v2.7, and `FiskalizacijaSchema.xsd` v1.10 (invoice fiscalization)
+- Opis promjene vezane uz izdavanje korisničkih certifikata na Fina RDC 2020 CA, v1.0, 2023 (FINA's profile of the fiscalization certificate)
 
 ## License
 
