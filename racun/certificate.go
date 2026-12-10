@@ -31,7 +31,7 @@ var organizationOIB = regexp.MustCompile(`^(?:HR|VATHR-|NTRHR-)(\d{11})$`)
 // 2020 CA", v1.0, 2023, "Aplikacijski certifikat razine 1"). FINA issues
 // these certificates for five years, and the spec still allows them (v2.7,
 // §5: "dozvoljeni su i postojeći Fiskal certifikati").
-var organizationNameOIB = regexp.MustCompile(`\sHR(\d{11})$`)
+var organizationNameOIB = regexp.MustCompile(` HR(\d{11})$`)
 
 // Certificate is the issuer's fiscalization certificate and its private key.
 // It signs requests and computes the ZKI.

@@ -96,6 +96,7 @@ func TestCertificateOIBFromOrganizationName(t *testing.T) {
 			oib: "80432461483",
 		},
 		"no space before HR":     {subject: named("INVOPOPHR80432461483"), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
+		"a tab before HR":        {subject: named("INVOPOP D.O.O.\tHR80432461483"), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
 		"too few digits":         {subject: named("INVOPOP D.O.O. HR8043246148"), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
 		"the OIB not at the end": {subject: named("HR80432461483 INVOPOP D.O.O."), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
 		"a name without an OIB":  {subject: named("INVOPOP"), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
