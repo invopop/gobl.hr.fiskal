@@ -20,9 +20,18 @@ import (
 var oidOrganizationIdentifier = asn1.ObjectIdentifier{2, 5, 4, 97}
 
 // organizationOIB matches an organizationIdentifier that holds an OIB:
-// "HR" and the OIB, as FINA's Fiskal certificates write it, or the ETSI
-// semantics identifiers "VATHR-" and "NTRHR-" and the OIB.
+// "HR" and the OIB, as FINA writes it, or the ETSI semantics identifiers
+// "VATHR-" and "NTRHR-" and the OIB.
 var organizationOIB = regexp.MustCompile(`^(?:HR|VATHR-|NTRHR-)(\d{11})$`)
+
+// organizationNameOIB matches an organization name that ends with a space,
+// "HR" and the OIB. FINA's earlier profile of the fiscalization certificate
+// has no organizationIdentifier and appends the OIB to the name instead
+// ("Opis promjene vezane uz izdavanje korisničkih certifikata na Fina RDC
+// 2020 CA", v1.0, 2023, "Aplikacijski certifikat razine 1"). FINA issues
+// these certificates for five years, and the spec still allows them (v2.7,
+// §5: "dozvoljeni su i postojeći Fiskal certifikati").
+var organizationNameOIB = regexp.MustCompile(` HR(\d{11})$`)
 
 // Certificate is the issuer's fiscalization certificate and its private key.
 // It signs requests and computes the ZKI.
@@ -33,9 +42,10 @@ type Certificate struct {
 	Chain []*x509.Certificate
 }
 
-// OIB returns the OIB the certificate is issued to, from its
-// organizationIdentifier. CIS refuses a request whose issuer has another
-// OIB (s005).
+// OIB returns the OIB the certificate is issued to: from its
+// organizationIdentifier or, in a certificate without one, from the end of
+// its organization name. CIS refuses a request whose issuer has another OIB
+// (s005).
 func (c *Certificate) OIB() (string, error) {
 	for _, attr := range c.Cert.Subject.Names {
 		if !attr.Type.Equal(oidOrganizationIdentifier) {
@@ -47,7 +57,12 @@ func (c *Certificate) OIB() (string, error) {
 		}
 		return "", fmt.Errorf("the certificate's organizationIdentifier %q holds no OIB", id)
 	}
-	return "", errors.New("the certificate has no organizationIdentifier with an OIB")
+	for _, name := range c.Cert.Subject.Organization {
+		if m := organizationNameOIB.FindStringSubmatch(name); m != nil {
+			return m[1], nil
+		}
+	}
+	return "", errors.New("the certificate has no OIB in its organizationIdentifier or its organization name")
 }
 
 // check returns an error unless the certificate can sign at now: it has a

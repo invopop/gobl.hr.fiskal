@@ -44,7 +44,7 @@ func TestCertificateCheck(t *testing.T) {
 	})
 	t.Run("no OIB", func(t *testing.T) {
 		noOIB := withSubject(t, cert, pkix.Name{CommonName: "FISKAL TEST", Country: []string{"HR"}})
-		assert.EqualError(t, noOIB.check(now), "the certificate has no organizationIdentifier with an OIB")
+		assert.EqualError(t, noOIB.check(now), "the certificate has no OIB in its organizationIdentifier or its organization name")
 	})
 }
 
@@ -63,6 +63,46 @@ func TestCertificateOIB(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			oib, err := withSubject(t, cert, finaSubject("FISKAL TEST", tc.organizationID)).OIB()
+			if tc.err != "" {
+				assert.EqualError(t, err, tc.err)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tc.oib, oib)
+		})
+	}
+}
+
+// FINA's earlier fiscalization certificates have no organizationIdentifier,
+// and end the organization name with a space, "HR" and the OIB.
+func TestCertificateOIBFromOrganizationName(t *testing.T) {
+	cert := testCertificate(t)
+	named := func(organization string) pkix.Name {
+		return pkix.Name{CommonName: "FISKAL 1", Organization: []string{organization}, Locality: []string{"ZAGREB"}, Country: []string{"HR"}}
+	}
+	for name, tc := range map[string]struct {
+		subject pkix.Name
+		oib     string
+		err     string
+	}{
+		"a company":     {subject: named("INVOPOP D.O.O. HR80432461483"), oib: "80432461483"},
+		"a sole trader": {subject: named("KAVANA KORZO, VL. IVAN HORVAT HR69435151530"), oib: "69435151530"},
+		"the organizationIdentifier wins": {
+			subject: pkix.Name{
+				CommonName:   "FISKAL 1",
+				Organization: []string{"INVOPOP D.O.O. HR69435151530"},
+				ExtraNames:   []pkix.AttributeTypeAndValue{{Type: oidOrganizationIdentifier, Value: "HR80432461483"}},
+			},
+			oib: "80432461483",
+		},
+		"no space before HR":     {subject: named("INVOPOPHR80432461483"), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
+		"a tab before HR":        {subject: named("INVOPOP D.O.O.\tHR80432461483"), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
+		"too few digits":         {subject: named("INVOPOP D.O.O. HR8043246148"), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
+		"the OIB not at the end": {subject: named("HR80432461483 INVOPOP D.O.O."), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
+		"a name without an OIB":  {subject: named("INVOPOP"), err: "the certificate has no OIB in its organizationIdentifier or its organization name"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			oib, err := withSubject(t, cert, tc.subject).OIB()
 			if tc.err != "" {
 				assert.EqualError(t, err, tc.err)
 				return
