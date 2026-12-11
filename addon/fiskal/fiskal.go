@@ -10,6 +10,7 @@
 package fiskal
 
 import (
+	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/i18n"
 	"github.com/invopop/gobl/norm"
@@ -153,13 +154,15 @@ func newAddon() *tax.AddonDef {
 					i18n.HR: "Porezna uprava - Fiskalizacija u krajnjoj potrošnji",
 				},
 				URL: "https://porezna.gov.hr/fiskalizacija/gotovinski-racuni",
+				At:  cal.NewDateTime(2026, 12, 11, 0, 0, 0),
 			},
 			{
 				Title: i18n.String{
-					i18n.EN: "Fiscalization of invoices in final consumption: technical specification",
-					i18n.HR: "Fiskalizacija u krajnjoj potrošnji: tehnička specifikacija",
+					i18n.EN: "Fiscalization of invoices in final consumption: technical specification v2.7 and FiskalizacijaSchema.xsd v1.10",
+					i18n.HR: "Fiskalizacija u krajnjoj potrošnji: tehnička specifikacija v2.7 i FiskalizacijaSchema.xsd v1.10",
 				},
 				URL: "https://porezna.gov.hr/fiskalizacija/gotovinski-racuni/tehnicka-specifikacija",
+				At:  cal.NewDateTime(2026, 12, 11, 0, 0, 0),
 			},
 		},
 		Extensions: extensions,
