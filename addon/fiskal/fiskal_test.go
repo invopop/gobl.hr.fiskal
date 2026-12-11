@@ -9,6 +9,7 @@ import (
 	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/currency"
+	"github.com/invopop/gobl/i18n"
 	"github.com/invopop/gobl/l10n"
 	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
@@ -76,6 +77,9 @@ func TestAddon(t *testing.T) {
 	ad := tax.AddonForKey(fiskal.V1)
 	require.NotNil(t, ad)
 	assert.Equal(t, fiskal.V1, ad.Key)
+	// The name carries the version, as the approved-addon list in GOBL shows it.
+	assert.Equal(t, "Croatia Fiscalization 1.0 (B2C)", ad.Name.In(i18n.EN))
+	assert.Equal(t, "Hrvatska fiskalizacija 1.0 (B2C)", ad.Name.In(i18n.HR))
 }
 
 func TestInvoiceValid(t *testing.T) {
