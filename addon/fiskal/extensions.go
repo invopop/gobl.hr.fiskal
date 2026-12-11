@@ -8,10 +8,9 @@ import (
 	"github.com/invopop/gobl/pkg/here"
 )
 
-// Extension keys. Each definition's Usage says where it goes: the
-// supplier (org/party) for its VAT status and for where it sells (the
-// business premises, the device and the numbering scope), and a charge for
-// ExtKeyTaxCategory.
+// Extension keys. Each definition's Usage says where it goes: the supplier
+// for its VAT status and for where it sells (the business premises, the
+// device and the numbering scope), and a charge for ExtKeyTaxCategory.
 const (
 	// ExtKeyPremises is the business premises label registered in
 	// ePorezna (OznPosPr).
@@ -65,18 +64,28 @@ const (
 	SequenceDevice cbc.Code = "N"
 )
 
-// usageIn is the usage of an extension of this addon set on schema.
-func usageIn(schema string) *cbc.Usage {
-	return &cbc.Usage{Keys: []cbc.Key{V1}, Schemas: []string{schema}}
+// supplierUsage is the usage of an extension of the supplier: the business
+// premises, the device, the numbering scope and the VAT status.
+var supplierUsage = &cbc.Usage{
+	Keys:    []cbc.Key{V1},
+	Schemas: []string{org.ShortSchemaParty},
+	Paths:   []string{"$.supplier"},
+}
+
+// chargeUsage is the usage of an extension of a charge on the whole
+// invoice. A line charge is another schema, bill/line-charge.
+var chargeUsage = &cbc.Usage{
+	Keys:    []cbc.Key{V1},
+	Schemas: []string{bill.ShortSchemaCharge},
 }
 
 var extensions = []*cbc.Definition{
 	{
 		Key:   ExtKeyPremises,
-		Usage: usageIn(org.ShortSchemaParty),
+		Usage: supplierUsage,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: Business Premises",
-			i18n.HR: "Hrvatska fiskalizacija: Oznaka poslovnog prostora",
+			i18n.EN: "Fiskal: Business Premises Label",
+			i18n.HR: "Fiskal: Oznaka poslovnog prostora",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
@@ -89,10 +98,10 @@ var extensions = []*cbc.Definition{
 	},
 	{
 		Key:   ExtKeyDevice,
-		Usage: usageIn(org.ShortSchemaParty),
+		Usage: supplierUsage,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: Device",
-			i18n.HR: "Hrvatska fiskalizacija: Oznaka naplatnog uređaja",
+			i18n.EN: "Fiskal: Device Label",
+			i18n.HR: "Fiskal: Oznaka naplatnog uređaja",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
@@ -105,10 +114,10 @@ var extensions = []*cbc.Definition{
 	},
 	{
 		Key:   ExtKeySequenceScope,
-		Usage: usageIn(org.ShortSchemaParty),
+		Usage: supplierUsage,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: Numbering Scope",
-			i18n.HR: "Hrvatska fiskalizacija: Oznaka slijednosti",
+			i18n.EN: "Fiskal: Numbering Scope",
+			i18n.HR: "Fiskal: Oznaka slijednosti",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
@@ -129,10 +138,10 @@ var extensions = []*cbc.Definition{
 	},
 	{
 		Key:   ExtKeyTaxCategory,
-		Usage: usageIn(bill.ShortSchemaCharge),
+		Usage: chargeUsage,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: Tax Category",
-			i18n.HR: "Hrvatska fiskalizacija: Vrsta poreza",
+			i18n.EN: "Fiskal: Tax Category",
+			i18n.HR: "Fiskal: Vrsta poreza",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
@@ -154,10 +163,10 @@ var extensions = []*cbc.Definition{
 	},
 	{
 		Key:   ExtKeyVATStatus,
-		Usage: usageIn(org.ShortSchemaParty),
+		Usage: supplierUsage,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: VAT Status",
-			i18n.HR: "Hrvatska fiskalizacija: U sustavu PDV-a",
+			i18n.EN: "Fiskal: VAT Status",
+			i18n.HR: "Fiskal: Status u sustavu PDV-a",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`

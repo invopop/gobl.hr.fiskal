@@ -3,6 +3,7 @@ package fiskal
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/invopop/gobl/bill"
@@ -68,9 +69,9 @@ func normalizeSupplier(p *org.Party) {
 
 // normalizeCode removes the leading zeros of a code made only of digits,
 // so "000042" becomes "42". CIS refuses leading zeros in the sequential
-// number (BrOznRac), and Invopop's sequence step pads its numbers to six
-// digits unless set otherwise. The invoice is numbered before it is
-// validated, so a padded code would use up a number that is never issued.
+// number (BrOznRac), and a sequence often pads its numbers, such as to six
+// digits. When the invoice is numbered before it is validated, a padded
+// code would use up a number that is never issued.
 // A code with other characters, or with only zeros, is left for rule 01
 // to refuse.
 func normalizeCode(code cbc.Code) cbc.Code {
@@ -91,11 +92,10 @@ func normalizeCode(code cbc.Code) cbc.Code {
 // as "SHOP1", or the premises and device labels for scope N, such as
 // "SHOP1/1". It is empty without the labels.
 //
-// An invoice counter belongs to one series. When Invopop numbers the
-// invoices, its sequence service keeps one counter for each supplier tax ID
-// and series, so this series gives one counter for each business premises,
-// or for each device, as the numbering scope requires. A till that numbers its
-// own invoices can leave the series empty.
+// An invoice sequence belongs to one series. A sequence that runs per
+// supplier tax ID and series then numbers each business premises, or each
+// device, on its own, as the numbering scope requires. A till that numbers
+// its own invoices can leave the series empty.
 func Series(ext tax.Extensions) cbc.Code {
 	premises := ext.Get(ExtKeyPremises)
 	if premises == cbc.CodeEmpty {
@@ -113,17 +113,23 @@ func Series(ext tax.Extensions) cbc.Code {
 
 // -- Rule set -------------------------------------------------------------
 
+// billInvoiceRules are the rules of an invoice. Each fault code, such as 17,
+// keeps its meaning for good: the numbers are not in order, and a
+// removed rule leaves its number unused, never given to another rule.
 func billInvoiceRules() *rules.Set {
 	return rules.For(new(bill.Invoice),
-		// The code is not required: a draft has none until Invopop numbers it,
+		// The code is not required: a draft has none until it is numbered,
 		// and GOBL signs an invoice only with a code.
 		rules.Field("code",
 			rules.AssertIfPresent("01", "invoice code must be the sequential number: digits with no leading zero (BrOznRac)",
 				is.MatchesRegexp(sequentialPattern),
 			),
 		),
-		rules.Assert("17", "invoice series must match the numbering scope: the premises label for scope P, or <premises>/<device> for scope N, so that each counter numbers one premises or one device (OznSlijed)",
-			is.Func("series matches the numbering scope", seriesMatchesScope),
+		// A till that numbers its own invoices can leave the series empty.
+		rules.When(is.Func("has a series", invoiceHasSeries),
+			rules.Assert("17", "invoice series must match the numbering scope: the premises label for scope P, or <premises>/<device> for scope N, so that each counter numbers one premises or one device (OznSlijed)",
+				is.Func("series matches the numbering scope", seriesMatchesScope),
+			),
 		),
 		// The addon does not fill in a missing issue time with the current
 		// time: the invoice must arrive with it. A normalizer runs on every
@@ -231,13 +237,13 @@ func billInvoiceRules() *rules.Set {
 		),
 		// Rules 18 to 23 refuse what the racun conversion can't convert.
 		// racun does not check them again: these rules are the only check,
-		// and a valid invoice must always convert. Invopop numbers it before
-		// it is fiscalized, and a numbered invoice that is never issued
+		// and a valid invoice must always convert. An invoice is numbered
+		// before it is fiscalized, and a numbered invoice that is never issued
 		// leaves a gap in the sequence, which Art. 9(2) of the
 		// Fiscalization Act forbids.
 		//
-		// Rules 18 and 19 are cases racun does not support yet: corrections
-		// (EU3-29). Drop a rule when racun supports its case. Rule 21, a
+		// Rules 18 and 19 are cases racun does not support yet: corrections.
+		// Drop a rule when racun supports its case. Rule 21, a
 		// charge without taxes, went when racun began to report fees.
 		//
 		// Rules 20, 22 and 23 stay: the invoice request has no element for a
@@ -278,6 +284,11 @@ func billInvoiceRules() *rules.Set {
 					),
 				),
 				rules.When(is.Func("consumption tax", chargeIsConsumptionTax),
+					rules.Field("key",
+						rules.Assert("43", "invoice charge with the consumption tax (PP) must have the key tax",
+							is.In(bill.ChargeKeyTax),
+						),
+					),
 					rules.Field("taxes",
 						rules.Assert("37", "invoice charge with the consumption tax (PP) must have no taxes: PP is not part of the VAT base, and CIS receives it apart (Pnp)",
 							is.Empty,
@@ -305,7 +316,7 @@ func billInvoiceRules() *rules.Set {
 				// to the 100 characters NazivN takes. A charge with the key
 				// tax, such as the motor vehicle tax (PPMV), is a tax, not a
 				// fee: it belongs in OstaliPor, which racun does not support
-				// yet (EU3-34).
+				// yet.
 				rules.When(is.Func("fee", chargeIsFee),
 					rules.Field("reason",
 						rules.Assert("26", "invoice charge without taxes is a fee and needs a reason of up to 100 characters: CIS takes it as the fee's name (NazivN)",
@@ -313,8 +324,8 @@ func billInvoiceRules() *rules.Set {
 						),
 					),
 					rules.Field("key",
-						rules.Assert("27", "invoice charge without taxes must not have the key tax: other taxes (OstaliPor) are not supported yet",
-							is.Func("not a tax", keyNotTax),
+						rules.Assert("27", "invoice charge without taxes with the key tax must be the consumption tax, with ext hr-fiskal-tax-category PP: other taxes (OstaliPor) are not supported yet",
+							is.NotIn(bill.ChargeKeyTax),
 						),
 					),
 				),
@@ -380,7 +391,7 @@ func taxComboRules() *rules.Set {
 		),
 		rules.Field("key",
 			rules.Assert("02", "VAT key must not be reverse-charge or intra-community: not supported yet",
-				is.Func("not reverse charge", keyNotReverseCharge),
+				is.NotIn(tax.KeyReverseCharge, tax.KeyIntraCommunity),
 			),
 		),
 		rules.When(is.Func("category is VAT", taxComboIsVAT),
@@ -397,25 +408,17 @@ func taxComboRules() *rules.Set {
 
 func totalsPayableNotNegative(val any) bool {
 	t, ok := val.(*bill.Totals)
-	return !ok || t == nil || !t.Payable.IsNegative()
+	return ok && t != nil && !t.Payable.IsNegative()
 }
 
 func totalsHaveNoRounding(val any) bool {
 	t, ok := val.(*bill.Totals)
-	return !ok || t == nil || t.Rounding == nil || t.Rounding.IsZero()
+	return ok && t != nil && (t.Rounding == nil || t.Rounding.IsZero())
 }
 
 func percentAllowed(val any) bool {
 	p, ok := val.(*num.Percentage)
-	if !ok || p == nil {
-		return true
-	}
-	for _, a := range allowedVATPercents {
-		if p.Equals(a) {
-			return true
-		}
-	}
-	return false
+	return ok && p != nil && slices.ContainsFunc(allowedVATPercents, p.Equals)
 }
 
 // IsFee reports whether a charge is a fee (Naknada): a charge without taxes
@@ -423,11 +426,6 @@ func percentAllowed(val any) bool {
 // charge adds nothing, so it is not one.
 func IsFee(c *bill.Charge) bool {
 	return c != nil && !c.Informative && len(c.Taxes) == 0 && !IsConsumptionTax(c)
-}
-
-func keyNotTax(val any) bool {
-	k, ok := val.(cbc.Key)
-	return !ok || k != bill.ChargeKeyTax
 }
 
 func chargeIsFee(val any) bool {
@@ -446,11 +444,6 @@ func taxesHaveVAT(val any) bool {
 func taxComboIsVAT(val any) bool {
 	tc, ok := val.(*tax.Combo)
 	return ok && tc != nil && tc.Category == tax.CategoryVAT
-}
-
-func keyNotReverseCharge(val any) bool {
-	k, ok := val.(cbc.Key)
-	return !ok || !k.In(tax.KeyReverseCharge, tax.KeyIntraCommunity)
 }
 
 func peopleHaveOneOperator(val any) bool {
@@ -473,21 +466,20 @@ func partyHasCroatianTaxID(val any) bool {
 	return ok && p != nil && p.TaxID != nil && p.TaxID.Country == l10n.HR.Tax()
 }
 
+func invoiceHasSeries(val any) bool {
+	inv, ok := val.(*bill.Invoice)
+	return ok && inv != nil && inv.Series != cbc.CodeEmpty
+}
+
 func seriesMatchesScope(val any) bool {
 	inv, ok := val.(*bill.Invoice)
-	if !ok || inv == nil || inv.Supplier == nil || inv.Series == cbc.CodeEmpty {
-		return true
-	}
-	return inv.Series == Series(inv.Supplier.Ext)
+	return ok && inv != nil && inv.Supplier != nil && inv.Series == Series(inv.Supplier.Ext)
 }
 
 func hasPaymentMethod(val any) bool {
 	inv, ok := val.(*bill.Invoice)
-	if !ok || inv == nil {
-		return true
-	}
-	p := inv.Payment
-	return p != nil && (len(p.Advances) > 0 || p.Instructions != nil)
+	return ok && inv != nil && inv.Payment != nil &&
+		(len(inv.Payment.Advances) > 0 || inv.Payment.Instructions != nil)
 }
 
 func supplierNotRegisteredForVAT(val any) bool {
@@ -496,20 +488,17 @@ func supplierNotRegisteredForVAT(val any) bool {
 }
 
 // totalsChargeNoVAT is true when no VAT rate in the totals has a percentage
-// above zero. Exempt and outside-scope amounts are allowed.
+// above zero. Exempt and outside-scope amounts are allowed, and totals with
+// no VAT charge none.
 func totalsChargeNoVAT(val any) bool {
 	t, ok := val.(*bill.Totals)
-	if !ok || t == nil || t.Taxes == nil {
-		return true
+	if !ok || t == nil {
+		return false
 	}
-	ct := t.Taxes.Category(tax.CategoryVAT)
-	if ct == nil {
-		return true
-	}
-	for _, r := range ct.Rates {
-		if r.Percent != nil && !r.Percent.IsZero() {
-			return false
-		}
-	}
-	return true
+	vat := t.Taxes.Category(tax.CategoryVAT)
+	return vat == nil || !slices.ContainsFunc(vat.Rates, rateChargesVAT)
+}
+
+func rateChargesVAT(r *tax.RateTotal) bool {
+	return r != nil && r.Percent != nil && !r.Percent.IsZero()
 }

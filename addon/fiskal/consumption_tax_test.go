@@ -43,10 +43,11 @@ func ppCharge(base string, percent num.Percentage) *bill.Charge {
 
 var threePercent = num.MakePercentage(3, 2)
 
-// drinkLine is a line of a drink with 25 % VAT only: its PP is a charge.
-func drinkLine(qty int64, price string) *bill.Line {
+// twoDrinks is a line of two drinks with 25 % VAT only: their PP is a
+// charge.
+func twoDrinks(price string) *bill.Line {
 	return &bill.Line{
-		Quantity: num.MakeAmount(qty, 0),
+		Quantity: num.MakeAmount(2, 0),
 		Item:     &org.Item{Name: "Pelinkovac 0,03 l", Price: amountPtr(price)},
 		Taxes:    tax.Set{{Category: tax.CategoryVAT, Rate: tax.RateGeneral}},
 	}
@@ -58,7 +59,7 @@ func TestConsumptionTaxCharge(t *testing.T) {
 	t.Run("prices that include VAT", func(t *testing.T) {
 		inv := testInvoice()
 		inv.Tax.PricesInclude = tax.CategoryVAT
-		inv.Lines = []*bill.Line{drinkLine(2, "3.90625")} // 4.00 × 1.25 / 1.28
+		inv.Lines = []*bill.Line{twoDrinks("3.90625")} // 4.00 × 1.25 / 1.28
 		inv.Charges = []*bill.Charge{ppCharge("6.25", threePercent)}
 		require.NoError(t, inv.Calculate())
 		require.NoError(t, rules.Validate(inv))
@@ -72,7 +73,7 @@ func TestConsumptionTaxCharge(t *testing.T) {
 	})
 	t.Run("prices without VAT", func(t *testing.T) {
 		inv := testInvoice()
-		inv.Lines = []*bill.Line{drinkLine(2, "3.125")} // 4.00 / 1.28
+		inv.Lines = []*bill.Line{twoDrinks("3.125")} // 4.00 / 1.28
 		inv.Charges = []*bill.Charge{ppCharge("6.25", threePercent)}
 		require.NoError(t, inv.Calculate())
 		require.NoError(t, rules.Validate(inv))
@@ -80,7 +81,7 @@ func TestConsumptionTaxCharge(t *testing.T) {
 	})
 	t.Run("a supplier not registered for VAT", func(t *testing.T) {
 		inv := smallTaxpayer()
-		inv.Lines = []*bill.Line{drinkLine(2, "3.125")}
+		inv.Lines = []*bill.Line{twoDrinks("3.125")}
 		inv.Lines[0].Taxes[0] = &tax.Combo{Category: tax.CategoryVAT, Key: tax.KeyExempt}
 		inv.Charges = []*bill.Charge{ppCharge("6.25", threePercent)}
 		require.NoError(t, inv.Calculate())
@@ -228,3 +229,24 @@ func TestConsumptionTaxCategoryRefused(t *testing.T) {
 // ppCategory is the code the hr regime gave the consumption tax as a tax
 // category before gobl v0.513.0 removed it (invopop/gobl#1055).
 const ppCategory cbc.Code = "PP"
+
+// TestConsumptionTaxKey checks that a consumption tax charge has the key
+// tax: GOBL sets it when the charge has no key, and refuses another key.
+func TestConsumptionTaxKey(t *testing.T) {
+	t.Run("no key", func(t *testing.T) {
+		inv := testInvoice()
+		inv.Lines = []*bill.Line{twoDrinks("3.125")}
+		inv.Charges = []*bill.Charge{ppCharge("6.25", threePercent)}
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+		assert.Equal(t, bill.ChargeKeyTax, inv.Charges[0].Key)
+	})
+	t.Run("another key", func(t *testing.T) {
+		inv := testInvoice()
+		inv.Lines = []*bill.Line{twoDrinks("3.125")}
+		inv.Charges = []*bill.Charge{ppCharge("6.25", threePercent)}
+		inv.Charges[0].Key = bill.ChargeKeyDelivery
+		require.NoError(t, inv.Calculate())
+		assertFault(t, inv, faultCode("43"))
+	})
+}

@@ -9,6 +9,7 @@ import (
 	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/currency"
+	"github.com/invopop/gobl/i18n"
 	"github.com/invopop/gobl/l10n"
 	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
@@ -76,6 +77,9 @@ func TestAddon(t *testing.T) {
 	ad := tax.AddonForKey(fiskal.V1)
 	require.NotNil(t, ad)
 	assert.Equal(t, fiskal.V1, ad.Key)
+	// The name carries the version, as the approved-addon list in GOBL shows it.
+	assert.Equal(t, "Croatia Fiscalization 1.0 (B2C)", ad.Name.In(i18n.EN))
+	assert.Equal(t, "Hrvatska fiskalizacija 1.0 (B2C)", ad.Name.In(i18n.HR))
 }
 
 func TestInvoiceValid(t *testing.T) {
@@ -141,11 +145,30 @@ func TestSmallTaxpayer(t *testing.T) {
 		require.Len(t, inv.Tax.Notes, 1)
 		assert.Equal(t, fiskal.NoteSmallTaxpayer, inv.Tax.Notes[0].Text)
 	})
+	t.Run("an exempt discount, with the note", func(t *testing.T) {
+		inv := smallTaxpayer()
+		inv.Lines[0].Taxes[0] = &tax.Combo{Category: tax.CategoryVAT, Key: tax.KeyOutsideScope}
+		inv.Discounts = []*bill.Discount{{Amount: num.MakeAmount(10, 2), Reason: "Popust", Taxes: tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyExempt}}}}
+		require.NoError(t, inv.Calculate())
+		require.Len(t, inv.Tax.Notes, 1)
+		assert.Equal(t, fiskal.NoteSmallTaxpayer, inv.Tax.Notes[0].Text)
+	})
 	t.Run("a line with VAT", func(t *testing.T) {
 		inv := smallTaxpayer()
 		inv.Lines[0].Taxes[0] = &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral}
 		assertFault(t, inv, faultCode("16"))
 	})
+}
+
+// TestOperatorAmongOtherPeople checks that the operator is the person with
+// the operator key, wherever it is among the supplier's people.
+func TestOperatorAmongOtherPeople(t *testing.T) {
+	inv := testInvoice()
+	contact := &org.Person{Name: &org.Name{Given: "Ana"}}
+	inv.Supplier.People = append([]*org.Person{contact}, inv.Supplier.People...)
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	assert.Same(t, inv.Supplier.People[1], fiskal.Operator(inv.Supplier.People))
 }
 
 func TestIssueTimeRequired(t *testing.T) {
@@ -286,7 +309,7 @@ func TestInvoiceRules(t *testing.T) {
 }
 
 // TestNumbering covers both ways an invoice gets its number: a till that
-// numbers its own invoices sends the code, and Invopop numbers a draft
+// numbers its own invoices sends the code, and a sequence numbers a draft
 // without one.
 func TestNumbering(t *testing.T) {
 	t.Run("a draft without a code", func(t *testing.T) {

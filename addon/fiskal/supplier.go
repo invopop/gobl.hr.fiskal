@@ -13,9 +13,9 @@ import (
 // OIB, and the tax ID can't say whether the party is registered for VAT: the
 // supplier says it in ExtKeyVATStatus (USustPdv).
 //
-// Invopop's sequence step keeps one counter for each supplier tax ID and
-// series, so a tax ID with only the country HR would put every supplier
-// without a code on one counter.
+// A sequence that numbers invoices per supplier tax ID and series would
+// also put every supplier with a tax ID of only the country HR on one
+// counter.
 
 // PartyOIB provides the OIB of a party: the code of its Croatian tax ID. It
 // is empty for a party with no Croatian tax ID.
