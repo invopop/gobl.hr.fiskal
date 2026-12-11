@@ -31,20 +31,27 @@ func TestStampDefinitions(t *testing.T) {
 // TestExtensionUsage checks that each extension says where it goes, so the
 // GOBL docs can show it.
 func TestExtensionUsage(t *testing.T) {
-	want := map[cbc.Key]string{
-		fiskal.ExtKeyPremises:      org.ShortSchemaParty,
-		fiskal.ExtKeyDevice:        org.ShortSchemaParty,
-		fiskal.ExtKeySequenceScope: org.ShortSchemaParty,
-		fiskal.ExtKeyTaxCategory:   bill.ShortSchemaCharge,
-		fiskal.ExtKeyVATStatus:     org.ShortSchemaParty,
+	supplier := &cbc.Usage{
+		Keys:    []cbc.Key{fiskal.V1},
+		Schemas: []string{org.ShortSchemaParty},
+		Paths:   []string{"$.supplier"},
 	}
-	for key, schema := range want {
+	charge := &cbc.Usage{
+		Keys:    []cbc.Key{fiskal.V1},
+		Schemas: []string{bill.ShortSchemaCharge},
+	}
+	want := map[cbc.Key]*cbc.Usage{
+		fiskal.ExtKeyPremises:      supplier,
+		fiskal.ExtKeyDevice:        supplier,
+		fiskal.ExtKeySequenceScope: supplier,
+		fiskal.ExtKeyTaxCategory:   charge,
+		fiskal.ExtKeyVATStatus:     supplier,
+	}
+	for key, usage := range want {
 		t.Run(key.String(), func(t *testing.T) {
 			def := tax.ExtensionForKey(key)
 			require.NotNil(t, def)
-			require.NotNil(t, def.Usage)
-			assert.Equal(t, []cbc.Key{fiskal.V1}, def.Usage.Keys)
-			assert.Equal(t, []string{schema}, def.Usage.Schemas)
+			assert.Equal(t, usage, def.Usage)
 		})
 	}
 }
