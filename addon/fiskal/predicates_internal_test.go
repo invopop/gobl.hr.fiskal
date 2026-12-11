@@ -39,3 +39,9 @@ func TestPredicatesNegativeByDefault(t *testing.T) {
 		})
 	}
 }
+
+// TestNormalizeNilInvoice checks that the invoice normalizer leaves a nil
+// invoice alone.
+func TestNormalizeNilInvoice(t *testing.T) {
+	assert.NotPanics(t, func() { normalizeInvoice(nil) })
+}

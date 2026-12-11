@@ -145,11 +145,30 @@ func TestSmallTaxpayer(t *testing.T) {
 		require.Len(t, inv.Tax.Notes, 1)
 		assert.Equal(t, fiskal.NoteSmallTaxpayer, inv.Tax.Notes[0].Text)
 	})
+	t.Run("an exempt discount, with the note", func(t *testing.T) {
+		inv := smallTaxpayer()
+		inv.Lines[0].Taxes[0] = &tax.Combo{Category: tax.CategoryVAT, Key: tax.KeyOutsideScope}
+		inv.Discounts = []*bill.Discount{{Amount: num.MakeAmount(10, 2), Reason: "Popust", Taxes: tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyExempt}}}}
+		require.NoError(t, inv.Calculate())
+		require.Len(t, inv.Tax.Notes, 1)
+		assert.Equal(t, fiskal.NoteSmallTaxpayer, inv.Tax.Notes[0].Text)
+	})
 	t.Run("a line with VAT", func(t *testing.T) {
 		inv := smallTaxpayer()
 		inv.Lines[0].Taxes[0] = &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral}
 		assertFault(t, inv, faultCode("16"))
 	})
+}
+
+// TestOperatorAmongOtherPeople checks that the operator is the person with
+// the operator key, wherever it is among the supplier's people.
+func TestOperatorAmongOtherPeople(t *testing.T) {
+	inv := testInvoice()
+	contact := &org.Person{Name: &org.Name{Given: "Ana"}}
+	inv.Supplier.People = append([]*org.Person{contact}, inv.Supplier.People...)
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	assert.Same(t, inv.Supplier.People[1], fiskal.Operator(inv.Supplier.People))
 }
 
 func TestIssueTimeRequired(t *testing.T) {
