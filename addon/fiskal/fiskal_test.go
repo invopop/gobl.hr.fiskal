@@ -290,7 +290,7 @@ func TestInvoiceRules(t *testing.T) {
 }
 
 // TestNumbering covers both ways an invoice gets its number: a till that
-// numbers its own invoices sends the code, and Invopop numbers a draft
+// numbers its own invoices sends the code, and a sequence numbers a draft
 // without one.
 func TestNumbering(t *testing.T) {
 	t.Run("a draft without a code", func(t *testing.T) {

@@ -68,9 +68,9 @@ func normalizeSupplier(p *org.Party) {
 
 // normalizeCode removes the leading zeros of a code made only of digits,
 // so "000042" becomes "42". CIS refuses leading zeros in the sequential
-// number (BrOznRac), and Invopop's sequence step pads its numbers to six
-// digits unless set otherwise. The invoice is numbered before it is
-// validated, so a padded code would use up a number that is never issued.
+// number (BrOznRac), and a sequence often pads its numbers, such as to six
+// digits. When the invoice is numbered before it is validated, a padded
+// code would use up a number that is never issued.
 // A code with other characters, or with only zeros, is left for rule 01
 // to refuse.
 func normalizeCode(code cbc.Code) cbc.Code {
@@ -91,11 +91,10 @@ func normalizeCode(code cbc.Code) cbc.Code {
 // as "SHOP1", or the premises and device labels for scope N, such as
 // "SHOP1/1". It is empty without the labels.
 //
-// An invoice counter belongs to one series. When Invopop numbers the
-// invoices, its sequence service keeps one counter for each supplier tax ID
-// and series, so this series gives one counter for each business premises,
-// or for each device, as the numbering scope requires. A till that numbers its
-// own invoices can leave the series empty.
+// An invoice sequence belongs to one series. A sequence that runs per
+// supplier tax ID and series then numbers each business premises, or each
+// device, on its own, as the numbering scope requires. A till that numbers
+// its own invoices can leave the series empty.
 func Series(ext tax.Extensions) cbc.Code {
 	premises := ext.Get(ExtKeyPremises)
 	if premises == cbc.CodeEmpty {
@@ -115,7 +114,7 @@ func Series(ext tax.Extensions) cbc.Code {
 
 func billInvoiceRules() *rules.Set {
 	return rules.For(new(bill.Invoice),
-		// The code is not required: a draft has none until Invopop numbers it,
+		// The code is not required: a draft has none until it is numbered,
 		// and GOBL signs an invoice only with a code.
 		rules.Field("code",
 			rules.AssertIfPresent("01", "invoice code must be the sequential number: digits with no leading zero (BrOznRac)",
@@ -231,8 +230,8 @@ func billInvoiceRules() *rules.Set {
 		),
 		// Rules 18 to 23 refuse what the racun conversion can't convert.
 		// racun does not check them again: these rules are the only check,
-		// and a valid invoice must always convert. Invopop numbers it before
-		// it is fiscalized, and a numbered invoice that is never issued
+		// and a valid invoice must always convert. An invoice is numbered
+		// before it is fiscalized, and a numbered invoice that is never issued
 		// leaves a gap in the sequence, which Art. 9(2) of the
 		// Fiscalization Act forbids.
 		//
