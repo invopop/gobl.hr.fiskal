@@ -75,8 +75,8 @@ var extensions = []*cbc.Definition{
 		Key:   ExtKeyPremises,
 		Usage: usageIn(org.ShortSchemaParty),
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: Business Premises",
-			i18n.HR: "Hrvatska fiskalizacija: Oznaka poslovnog prostora",
+			i18n.EN: "Fiskal: Business Premises Label",
+			i18n.HR: "Fiskal: Oznaka poslovnog prostora",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
@@ -91,8 +91,8 @@ var extensions = []*cbc.Definition{
 		Key:   ExtKeyDevice,
 		Usage: usageIn(org.ShortSchemaParty),
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: Device",
-			i18n.HR: "Hrvatska fiskalizacija: Oznaka naplatnog uređaja",
+			i18n.EN: "Fiskal: Device Label",
+			i18n.HR: "Fiskal: Oznaka naplatnog uređaja",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
@@ -107,8 +107,8 @@ var extensions = []*cbc.Definition{
 		Key:   ExtKeySequenceScope,
 		Usage: usageIn(org.ShortSchemaParty),
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: Numbering Scope",
-			i18n.HR: "Hrvatska fiskalizacija: Oznaka slijednosti",
+			i18n.EN: "Fiskal: Numbering Scope",
+			i18n.HR: "Fiskal: Oznaka slijednosti",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
@@ -131,8 +131,8 @@ var extensions = []*cbc.Definition{
 		Key:   ExtKeyTaxCategory,
 		Usage: usageIn(bill.ShortSchemaCharge),
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: Tax Category",
-			i18n.HR: "Hrvatska fiskalizacija: Vrsta poreza",
+			i18n.EN: "Fiskal: Tax Category",
+			i18n.HR: "Fiskal: Vrsta poreza",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
@@ -156,8 +156,8 @@ var extensions = []*cbc.Definition{
 		Key:   ExtKeyVATStatus,
 		Usage: usageIn(org.ShortSchemaParty),
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: VAT Status",
-			i18n.HR: "Hrvatska fiskalizacija: U sustavu PDV-a",
+			i18n.EN: "Fiskal: VAT Status",
+			i18n.HR: "Fiskal: Status u sustavu PDV-a",
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`
