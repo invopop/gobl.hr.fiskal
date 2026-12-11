@@ -113,6 +113,9 @@ func Series(ext tax.Extensions) cbc.Code {
 
 // -- Rule set -------------------------------------------------------------
 
+// billInvoiceRules are the rules of an invoice. Each fault code, such as 17,
+// keeps its meaning for good: the numbers are not in order, and a
+// removed rule leaves its number unused, never given to another rule.
 func billInvoiceRules() *rules.Set {
 	return rules.For(new(bill.Invoice),
 		// The code is not required: a draft has none until it is numbered,
@@ -239,8 +242,8 @@ func billInvoiceRules() *rules.Set {
 		// leaves a gap in the sequence, which Art. 9(2) of the
 		// Fiscalization Act forbids.
 		//
-		// Rules 18 and 19 are cases racun does not support yet: corrections
-		// (EU3-29). Drop a rule when racun supports its case. Rule 21, a
+		// Rules 18 and 19 are cases racun does not support yet: corrections.
+		// Drop a rule when racun supports its case. Rule 21, a
 		// charge without taxes, went when racun began to report fees.
 		//
 		// Rules 20, 22 and 23 stay: the invoice request has no element for a
@@ -308,7 +311,7 @@ func billInvoiceRules() *rules.Set {
 				// to the 100 characters NazivN takes. A charge with the key
 				// tax, such as the motor vehicle tax (PPMV), is a tax, not a
 				// fee: it belongs in OstaliPor, which racun does not support
-				// yet (EU3-34).
+				// yet.
 				rules.When(is.Func("fee", chargeIsFee),
 					rules.Field("reason",
 						rules.Assert("26", "invoice charge without taxes is a fee and needs a reason of up to 100 characters: CIS takes it as the fee's name (NazivN)",
