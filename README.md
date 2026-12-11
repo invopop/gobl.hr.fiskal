@@ -272,6 +272,35 @@ A charge without taxes and without `hr-fiskal-tax-category` is a fee
 reason of up to 100 characters (`NazivN`). Other taxes (`OstaliPor`) are not
 supported, so such a charge must not have the key `tax`.
 
+## Storno
+
+CIS corrects an invoice it has received with a storno (*storniranje*): a
+new invoice, with its own number, issue time and operator, that cancels the
+items of the invoice with their amounts negative (spec v2.7, §2.1.6). The
+payment method and the buyer's OIB can also change on the day of issue,
+with a separate CIS method that `racun` does not implement; after that day
+they change with a storno and a new invoice.
+
+A storno is a credit note with the invoice it cancels, its code and issue
+date, as its only `preceding` document. Like any GOBL credit note, it gives
+the amounts it cancels as positive; `racun` sends every amount to CIS
+negative, the total included, so the ZKI covers the negative total and the
+QR code has it, such as `izn=-1065`. A credit note of some of the items
+cancels only those. CIS receives no reference to the cancelled invoice:
+only the printed storno names it.
+
+GOBL's `Correct` builds the storno from the invoice. It leaves out the
+invoice's issue time and operator, so the till gives the storno its own,
+with its code:
+
+```go
+err := inv.Correct(bill.Credit, bill.WithReason("Storno"))
+```
+
+Other corrective documents (`corrective`, `debit-note`) and a negative
+total are refused. `examples/credit-note-hr-hr-fiskal-b2c.yaml` is the
+storno of `examples/invoice-hr-hr-fiskal-b2c.yaml`.
+
 ## Invoice fiscalization request
 
 `racun` sends CIS an invoice request, `RacunZahtjev`, with the schema's
@@ -390,9 +419,9 @@ go test . -run TestExamples -update
 
 ### Invoice fiscalization (`racun`)
 
-The tests convert the examples in `racun/testdata/examples` and compare them
-with `racun/testdata/out` (`-update` writes them again; the ZKI uses the
-fixed test key `racun/testdata/test-key.pem`).
+The tests convert the examples in `racun/testdata/examples`, and the storno
+of each, and compare them with `racun/testdata/out` (`-update` writes them
+again; the ZKI uses the fixed test key `racun/testdata/test-key.pem`).
 
 Every call to CIS is replayed from a cassette in `racun/testdata/cistest/`:
 CIS test's real, signed answer (`<name>-answer.xml`) and what the replay
@@ -411,7 +440,14 @@ go test ./racun/ -run 'TestCISTest' -record -count=1 -v
 unset CIS_TEST_PASSWORD
 ```
 
-`-xsd` checks signed requests and the expected invoices against
+The storno of each example has its own test on CIS test, `TestCISTestStorno`:
+it sends the storno alone, with a number and an issue time taken from when it
+is sent, and expects a JIR. While no `storno-*` cassette is recorded, a
+normal run skips it. Record them with a demo certificate as above: the
+command above records them too, and `-run TestCISTestStorno` records only
+them.
+
+`-xsd` checks signed requests, the expected invoices and their stornos against
 `FiskalizacijaSchema.xsd` v1.10 with xmllint in Docker. CI runs it.
 
 ## Sources
