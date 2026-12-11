@@ -46,6 +46,7 @@ func init() {
 	norm.RegisterWithGuard(is.InContext(tax.AddonIn(V1)),
 		norm.For(normalizeInvoice),
 		norm.For(normalizeTaxCombo),
+		norm.For(normalizeCharge),
 	)
 }
 
@@ -101,11 +102,12 @@ func newAddon() *tax.AddonDef {
 				A drink served by a catering business also pays the consumption
 				tax (porez na potrošnju, PP), at the municipality's rate, from 0
 				to 3 %. PP is a charge on the whole invoice, with no taxes, the
-				hr-fiskal-tax-category extension set to PP, the rate as its
-				percent and the drinks' amount without VAT as its base; GOBL
-				works out its amount. PP is not part of the VAT base, and has the
-				same base as VAT, so a menu price that includes both is the net
-				price x (1 + VAT + PP). With prices_include VAT, a drink's price
+				key tax, the hr-fiskal-tax-category extension set to PP, the rate
+				as its percent and the drinks' amount without VAT as its base;
+				GOBL works out its amount, and sets the key tax when it is
+				missing. PP is not part of the VAT base, and has the same base
+				as VAT, so a menu price that includes both is the net price x
+				(1 + VAT + PP). With prices_include VAT, a drink's price
 				must include VAT only: for a menu price, menu price x (1 + VAT) /
 				(1 + VAT + PP), such as 30.00 x 1.25 / 1.28. The rules refuse PP
 				as a tax of a line, discount or charge, and allow one PP charge
@@ -137,9 +139,9 @@ func newAddon() *tax.AddonDef {
 				numbered, so that no number is lost (the sequence must have no
 				gaps, Art. 9(2) of the Fiscalization Act). Credit notes and other
 				corrections, negative totals, taxes other than VAT and PP (such
-				as a fee with the key tax), and reverse charge are not supported
-				yet. A rounding amount, a discount without VAT and a
-				line without VAT are never accepted: the invoice request has no
+				as a charge with the key tax and without PP), and reverse charge
+				are not supported yet. A rounding amount, a discount without VAT
+				and a line without VAT are never accepted: the invoice request has no
 				element for them, and CIS checks that the total is the sum of
 				the tax breakdowns and fees. A line with no VAT to charge uses
 				the VAT key exempt or outside-scope. A VAT rate other than 0, 5,

@@ -214,14 +214,16 @@ the drinks it serves, at the rate its municipality sets: from 0 to 3 %
 (Local Taxes Act, NN 115/16, Arts. 22 to 24). PP has the same base as VAT,
 the price without VAT, but it is not part of the VAT base.
 
-PP is a charge on the whole invoice, the same shape as in `hr-eracun-v1`.
-The charge has no taxes, the municipality's rate as its `percent`, the
-amount without VAT of the drinks it taxes as its `base`, and the label PP in
-the `hr-fiskal-tax-category` extension. GOBL works out its amount:
+PP is a charge on the whole invoice. The charge has the key `tax`, no
+taxes, the municipality's rate as its `percent`, the amount without VAT of
+the drinks it taxes as its `base`, and the label PP in the
+`hr-fiskal-tax-category` extension. GOBL works out its amount, and sets the
+key `tax` when it is missing:
 
 ```yaml
 charges:
-  - reason: "Porez na potrošnju"
+  - key: tax
+    reason: "Porez na potrošnju"
     base: "6.25"
     percent: "3%"
     ext:
@@ -271,7 +273,7 @@ does not lower the base of PP either: give the base after the discount.
 A charge without taxes and without `hr-fiskal-tax-category` is a fee
 (`Naknade`), such as a bottle deposit (*povratna naknada*). It needs a
 reason of up to 100 characters (`NazivN`). Other taxes (`OstaliPor`) are not
-supported, so such a charge must not have the key `tax`.
+supported, so a charge with the key `tax` must be PP.
 
 ## Invoice fiscalization request
 

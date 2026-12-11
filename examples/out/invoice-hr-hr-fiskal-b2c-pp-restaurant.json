@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "fa2f00acb5f28758b63e4eb08fe8a9c906fd3accd029e75f2b9ea5261f895c7d"
+			"val": "8f7493d7b1dfc981ad44ebc0d0bbefe399066ad95134704404a108f4d590a83e"
 		}
 	},
 	"doc": {
@@ -224,6 +224,7 @@
 		"charges": [
 			{
 				"i": 1,
+				"key": "tax",
 				"reason": "Porez na potrošnju",
 				"base": "13.13",
 				"percent": "3%",

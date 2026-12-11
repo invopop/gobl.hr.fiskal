@@ -2,6 +2,7 @@ package fiskal
 
 import (
 	"github.com/invopop/gobl/bill"
+	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/num"
 )
 
@@ -12,9 +13,9 @@ import (
 // price that includes both is the net price × (1 + VAT + PP).
 //
 // The invoice carries PP as a charge on the whole invoice, with no taxes,
-// labelled PP in ExtKeyTaxCategory: the shape hr-eracun-v1 uses. The charge
-// gives the municipality's rate as its percent and the drinks' amount
-// without VAT as its base, and GOBL works out its amount. The hr regime has
+// the key tax and the label PP in ExtKeyTaxCategory. The charge gives the
+// municipality's rate as its percent and the drinks' amount without VAT as
+// its base, and GOBL works out its amount. The hr regime has
 // no PP tax category (removed in gobl v0.513.0), so an invoice can't carry
 // PP twice.
 
@@ -28,6 +29,13 @@ var maxPPPercent = num.MakePercentage(3, 2)
 // no taxes, a percent and a base.
 func IsConsumptionTax(c *bill.Charge) bool {
 	return c != nil && c.Ext.Get(ExtKeyTaxCategory) == TaxLabelPP
+}
+
+// normalizeCharge gives a consumption tax charge without a key the key tax.
+func normalizeCharge(c *bill.Charge) {
+	if IsConsumptionTax(c) && c.Key == cbc.KeyEmpty {
+		c.Key = bill.ChargeKeyTax
+	}
 }
 
 func chargeIsConsumptionTax(val any) bool {
