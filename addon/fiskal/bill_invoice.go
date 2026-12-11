@@ -3,6 +3,7 @@ package fiskal
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/invopop/gobl/bill"
@@ -121,8 +122,11 @@ func billInvoiceRules() *rules.Set {
 				is.MatchesRegexp(sequentialPattern),
 			),
 		),
-		rules.Assert("17", "invoice series must match the numbering scope: the premises label for scope P, or <premises>/<device> for scope N, so that each counter numbers one premises or one device (OznSlijed)",
-			is.Func("series matches the numbering scope", seriesMatchesScope),
+		// A till that numbers its own invoices can leave the series empty.
+		rules.When(is.Func("has a series", invoiceHasSeries),
+			rules.Assert("17", "invoice series must match the numbering scope: the premises label for scope P, or <premises>/<device> for scope N, so that each counter numbers one premises or one device (OznSlijed)",
+				is.Func("series matches the numbering scope", seriesMatchesScope),
+			),
 		),
 		// The addon does not fill in a missing issue time with the current
 		// time: the invoice must arrive with it. A normalizer runs on every
@@ -313,7 +317,7 @@ func billInvoiceRules() *rules.Set {
 					),
 					rules.Field("key",
 						rules.Assert("27", "invoice charge without taxes must not have the key tax: other taxes (OstaliPor) are not supported yet",
-							is.Func("not a tax", keyNotTax),
+							is.NotIn(bill.ChargeKeyTax),
 						),
 					),
 				),
@@ -379,7 +383,7 @@ func taxComboRules() *rules.Set {
 		),
 		rules.Field("key",
 			rules.Assert("02", "VAT key must not be reverse-charge or intra-community: not supported yet",
-				is.Func("not reverse charge", keyNotReverseCharge),
+				is.NotIn(tax.KeyReverseCharge, tax.KeyIntraCommunity),
 			),
 		),
 		rules.When(is.Func("category is VAT", taxComboIsVAT),
@@ -396,25 +400,17 @@ func taxComboRules() *rules.Set {
 
 func totalsPayableNotNegative(val any) bool {
 	t, ok := val.(*bill.Totals)
-	return !ok || t == nil || !t.Payable.IsNegative()
+	return ok && t != nil && !t.Payable.IsNegative()
 }
 
 func totalsHaveNoRounding(val any) bool {
 	t, ok := val.(*bill.Totals)
-	return !ok || t == nil || t.Rounding == nil || t.Rounding.IsZero()
+	return ok && t != nil && (t.Rounding == nil || t.Rounding.IsZero())
 }
 
 func percentAllowed(val any) bool {
 	p, ok := val.(*num.Percentage)
-	if !ok || p == nil {
-		return true
-	}
-	for _, a := range allowedVATPercents {
-		if p.Equals(a) {
-			return true
-		}
-	}
-	return false
+	return ok && p != nil && slices.ContainsFunc(allowedVATPercents, p.Equals)
 }
 
 // IsFee reports whether a charge is a fee (Naknada): a charge without taxes
@@ -422,11 +418,6 @@ func percentAllowed(val any) bool {
 // charge adds nothing, so it is not one.
 func IsFee(c *bill.Charge) bool {
 	return c != nil && !c.Informative && len(c.Taxes) == 0 && !IsConsumptionTax(c)
-}
-
-func keyNotTax(val any) bool {
-	k, ok := val.(cbc.Key)
-	return !ok || k != bill.ChargeKeyTax
 }
 
 func chargeIsFee(val any) bool {
@@ -445,11 +436,6 @@ func taxesHaveVAT(val any) bool {
 func taxComboIsVAT(val any) bool {
 	tc, ok := val.(*tax.Combo)
 	return ok && tc != nil && tc.Category == tax.CategoryVAT
-}
-
-func keyNotReverseCharge(val any) bool {
-	k, ok := val.(cbc.Key)
-	return !ok || !k.In(tax.KeyReverseCharge, tax.KeyIntraCommunity)
 }
 
 func peopleHaveOneOperator(val any) bool {
@@ -472,21 +458,20 @@ func partyHasCroatianTaxID(val any) bool {
 	return ok && p != nil && p.TaxID != nil && p.TaxID.Country == l10n.HR.Tax()
 }
 
+func invoiceHasSeries(val any) bool {
+	inv, ok := val.(*bill.Invoice)
+	return ok && inv != nil && inv.Series != cbc.CodeEmpty
+}
+
 func seriesMatchesScope(val any) bool {
 	inv, ok := val.(*bill.Invoice)
-	if !ok || inv == nil || inv.Supplier == nil || inv.Series == cbc.CodeEmpty {
-		return true
-	}
-	return inv.Series == Series(inv.Supplier.Ext)
+	return ok && inv != nil && inv.Supplier != nil && inv.Series == Series(inv.Supplier.Ext)
 }
 
 func hasPaymentMethod(val any) bool {
 	inv, ok := val.(*bill.Invoice)
-	if !ok || inv == nil {
-		return true
-	}
-	p := inv.Payment
-	return p != nil && (len(p.Advances) > 0 || p.Instructions != nil)
+	return ok && inv != nil && inv.Payment != nil &&
+		(len(inv.Payment.Advances) > 0 || inv.Payment.Instructions != nil)
 }
 
 func supplierNotRegisteredForVAT(val any) bool {
@@ -495,20 +480,17 @@ func supplierNotRegisteredForVAT(val any) bool {
 }
 
 // totalsChargeNoVAT is true when no VAT rate in the totals has a percentage
-// above zero. Exempt and outside-scope amounts are allowed.
+// above zero. Exempt and outside-scope amounts are allowed, and totals with
+// no VAT charge none.
 func totalsChargeNoVAT(val any) bool {
 	t, ok := val.(*bill.Totals)
-	if !ok || t == nil || t.Taxes == nil {
-		return true
+	if !ok || t == nil {
+		return false
 	}
-	ct := t.Taxes.Category(tax.CategoryVAT)
-	if ct == nil {
-		return true
-	}
-	for _, r := range ct.Rates {
-		if r.Percent != nil && !r.Percent.IsZero() {
-			return false
-		}
-	}
-	return true
+	vat := t.Taxes.Category(tax.CategoryVAT)
+	return vat == nil || !slices.ContainsFunc(vat.Rates, rateChargesVAT)
+}
+
+func rateChargesVAT(r *tax.RateTotal) bool {
+	return r != nil && r.Percent != nil && !r.Percent.IsZero()
 }
