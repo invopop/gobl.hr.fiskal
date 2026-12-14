@@ -52,7 +52,10 @@ func ppBasePositive(val any) bool {
 // chargesHaveOnePPPerRate is true when no two consumption tax charges have
 // the same percent.
 func chargesHaveOnePPPerRate(val any) bool {
-	cs, _ := val.([]*bill.Charge)
+	cs, ok := val.([]*bill.Charge)
+	if !ok {
+		return false
+	}
 	var seen []num.Percentage
 	for _, c := range cs {
 		if !IsConsumptionTax(c) || c.Percent == nil {

@@ -8,7 +8,7 @@ Released under the Apache 2.0 [LICENSE](https://github.com/invopop/gobl.hr.fiska
 [![Test Go](https://github.com/invopop/gobl.hr.fiskal/actions/workflows/test.yaml/badge.svg)](https://github.com/invopop/gobl.hr.fiskal/actions/workflows/test.yaml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/invopop/gobl.hr.fiskal)](https://goreportcard.com/report/github.com/invopop/gobl.hr.fiskal)
 [![codecov](https://codecov.io/gh/invopop/gobl.hr.fiskal/graph/badge.svg)](https://codecov.io/gh/invopop/gobl.hr.fiskal)
-[![GoDoc](https://godoc.org/github.com/invopop/gobl.hr.fiskal?status.svg)](https://godoc.org/github.com/invopop/gobl.hr.fiskal)
+[![Go Reference](https://pkg.go.dev/badge/github.com/invopop/gobl.hr.fiskal.svg)](https://pkg.go.dev/github.com/invopop/gobl.hr.fiskal)
 ![Latest Tag](https://img.shields.io/github/v/tag/invopop/gobl.hr.fiskal)
 
 This module fiscalizes Croatian invoices at the time of the sale, such as
@@ -66,7 +66,8 @@ invoice with `racun.NewInvoice`, wrap it with `racun.NewRequest`, send it
 with `Client.Fiscalize`, and add the stamps with `racun.AddStamps`.
 
 > **Note**: `hr-fiskal-b2c-v1` is not yet in GOBL core's approved
-> external-addon registry. It is added there once this module is released.
+> external-addon registry. Its approval is pending in
+> [invopop/gobl#1047](https://github.com/invopop/gobl/pull/1047).
 
 ## Extensions
 

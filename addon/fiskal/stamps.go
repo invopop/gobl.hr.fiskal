@@ -33,8 +33,8 @@ var stamps = []*cbc.Definition{
 	{
 		Key: StampZKI,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: ZKI",
-			i18n.HR: "Hrvatska fiskalizacija: ZKI",
+			i18n.EN: "Fiskal: ZKI",
+			i18n.HR: "Fiskal: ZKI",
 		},
 		Desc: i18n.String{
 			i18n.EN: "Issuer's protection code (zaštitni kod izdavatelja): 32 hexadecimal characters computed from the invoice and signed with the issuer's certificate. It is printed on every invoice.",
@@ -44,8 +44,8 @@ var stamps = []*cbc.Definition{
 	{
 		Key: StampJIR,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: JIR",
-			i18n.HR: "Hrvatska fiskalizacija: JIR",
+			i18n.EN: "Fiskal: JIR",
+			i18n.HR: "Fiskal: JIR",
 		},
 		Desc: i18n.String{
 			i18n.EN: "Unique invoice identifier (jedinstveni identifikator računa) that CIS gives an accepted invoice: a UUID.",
@@ -55,8 +55,8 @@ var stamps = []*cbc.Definition{
 	{
 		Key: StampQR,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal: QR Code",
-			i18n.HR: "Hrvatska fiskalizacija: QR kod",
+			i18n.EN: "Fiskal: QR Code",
+			i18n.HR: "Fiskal: QR kod",
 		},
 		Desc: i18n.String{
 			i18n.EN: "URL in the QR code printed on the invoice, for the buyer to check it with the Tax Administration. It has the JIR, or the ZKI while the invoice has no JIR.",

@@ -1,12 +1,14 @@
 package fiskal_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/invopop/gobl.hr.fiskal/addon/fiskal"
 	"github.com/invopop/gobl/bill"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/head"
+	"github.com/invopop/gobl/i18n"
 	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/tax"
 	"github.com/stretchr/testify/assert"
@@ -29,20 +31,43 @@ func TestStampDefinitions(t *testing.T) {
 // TestExtensionUsage checks that each extension says where it goes, so the
 // GOBL docs can show it.
 func TestExtensionUsage(t *testing.T) {
-	want := map[cbc.Key]string{
-		fiskal.ExtKeyPremises:      org.ShortSchemaParty,
-		fiskal.ExtKeyDevice:        org.ShortSchemaParty,
-		fiskal.ExtKeySequenceScope: org.ShortSchemaParty,
-		fiskal.ExtKeyTaxCategory:   bill.ShortSchemaCharge,
-		fiskal.ExtKeyVATStatus:     org.ShortSchemaParty,
+	supplier := &cbc.Usage{
+		Keys:    []cbc.Key{fiskal.V1},
+		Schemas: []string{org.ShortSchemaParty},
+		Paths:   []string{"$.supplier"},
 	}
-	for key, schema := range want {
+	charge := &cbc.Usage{
+		Keys:    []cbc.Key{fiskal.V1},
+		Schemas: []string{bill.ShortSchemaCharge},
+	}
+	want := map[cbc.Key]*cbc.Usage{
+		fiskal.ExtKeyPremises:      supplier,
+		fiskal.ExtKeyDevice:        supplier,
+		fiskal.ExtKeySequenceScope: supplier,
+		fiskal.ExtKeyTaxCategory:   charge,
+		fiskal.ExtKeyVATStatus:     supplier,
+	}
+	for key, usage := range want {
 		t.Run(key.String(), func(t *testing.T) {
 			def := tax.ExtensionForKey(key)
 			require.NotNil(t, def)
-			require.NotNil(t, def.Usage)
-			assert.Equal(t, []cbc.Key{fiskal.V1}, def.Usage.Keys)
-			assert.Equal(t, []string{schema}, def.Usage.Schemas)
+			assert.Equal(t, usage, def.Usage)
+		})
+	}
+}
+
+// TestDefinitionNamesPrefixed checks that each extension and stamp name
+// starts with the system's name, the same in every language, as GOBL asks
+// of addon definitions.
+func TestDefinitionNamesPrefixed(t *testing.T) {
+	ad := tax.AddonForKey(fiskal.V1)
+	require.NotNil(t, ad)
+	defs := append(append([]*cbc.Definition{}, ad.Extensions...), ad.Stamps...)
+	for _, def := range defs {
+		t.Run(def.Key.String(), func(t *testing.T) {
+			for _, lang := range []i18n.Lang{i18n.EN, i18n.HR} {
+				assert.True(t, strings.HasPrefix(def.Name.In(lang), "Fiskal: "), "%s: %s", lang, def.Name.In(lang))
+			}
 		})
 	}
 }

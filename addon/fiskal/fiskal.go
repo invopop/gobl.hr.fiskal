@@ -10,6 +10,7 @@
 package fiskal
 
 import (
+	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/i18n"
 	"github.com/invopop/gobl/norm"
@@ -26,8 +27,10 @@ const (
 	// Key identifies the Croatian Fiskal B2C addon family.
 	Key cbc.Key = "hr-fiskal-b2c"
 
-	// V1 is the version of the addon for the specification "Fiskalizacija
-	// računa u krajnjoj potrošnji" v2.7 and FiskalizacijaSchema.xsd v1.10.
+	// V1 is Fiscalization 1.0, whose invoice request follows
+	// FiskalizacijaSchema.xsd 1.x: v1.10 with the technical specification
+	// "Fiskalizacija računa u krajnjoj potrošnji" v2.7. The specification's
+	// own number is the revision of the document, not of the message.
 	V1 cbc.Key = Key + "-v1"
 )
 
@@ -50,8 +53,8 @@ func newAddon() *tax.AddonDef {
 	return &tax.AddonDef{
 		Key: V1,
 		Name: i18n.String{
-			i18n.EN: "Croatia Fiskal B2C invoices",
-			i18n.HR: "Hrvatska fiskalizacija računa u krajnjoj potrošnji",
+			i18n.EN: "Croatia Fiscalization 1.0 (B2C)",
+			i18n.HR: "Hrvatska fiskalizacija 1.0 (B2C)",
 		},
 		Description: i18n.String{
 			i18n.EN: here.Doc(`
@@ -70,11 +73,11 @@ func newAddon() *tax.AddonDef {
 				change with each sale, so a supplier stored with the labels of
 				one till must be given the labels of the till of each sale.
 
-				The invoice can arrive with its number, from a till that numbers its
-				own invoices, or without a code, for Invopop to number it. The series
-				is set from the labels to match the numbering scope: the premises
+				The invoice can arrive with its code, from a till that numbers its
+				own invoices, or without one, to be numbered later. The series is
+				set from the labels to match the numbering scope: the premises
 				label for scope P, such as "SHOP1", or the premises and device labels
-				for scope N, such as "SHOP1/1". A counter that runs per series then
+				for scope N, such as "SHOP1/1". A sequence that runs per series then
 				numbers each premises, or each device, on its own. A series that does
 				not match the labels is refused. Leading zeros are removed from a
 				code made only of digits, such as a padded "000042", as CIS refuses
@@ -151,13 +154,15 @@ func newAddon() *tax.AddonDef {
 					i18n.HR: "Porezna uprava - Fiskalizacija u krajnjoj potrošnji",
 				},
 				URL: "https://porezna.gov.hr/fiskalizacija/gotovinski-racuni",
+				At:  cal.NewDateTime(2026, 12, 11, 0, 0, 0),
 			},
 			{
 				Title: i18n.String{
-					i18n.EN: "Fiscalization of invoices in final consumption: technical specification",
-					i18n.HR: "Fiskalizacija u krajnjoj potrošnji: tehnička specifikacija",
+					i18n.EN: "Fiscalization of invoices in final consumption: technical specification v2.7 and FiskalizacijaSchema.xsd v1.10",
+					i18n.HR: "Fiskalizacija u krajnjoj potrošnji: tehnička specifikacija v2.7 i FiskalizacijaSchema.xsd v1.10",
 				},
 				URL: "https://porezna.gov.hr/fiskalizacija/gotovinski-racuni/tehnicka-specifikacija",
+				At:  cal.NewDateTime(2026, 12, 11, 0, 0, 0),
 			},
 		},
 		Extensions: extensions,
