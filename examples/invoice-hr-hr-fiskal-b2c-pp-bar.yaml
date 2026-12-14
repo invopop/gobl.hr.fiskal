@@ -48,8 +48,7 @@ lines:
 
 # The consumption tax: 3 % of the drinks' amount without VAT.
 charges:
-  - key: tax
-    reason: "Porez na potrošnju"
+  - reason: "Porez na potrošnju"
     base: "6.25"
     percent: "3%"
     ext:
