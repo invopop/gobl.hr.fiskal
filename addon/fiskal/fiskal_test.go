@@ -69,6 +69,16 @@ func assertFault(t *testing.T, inv *bill.Invoice, code rules.Code) {
 	assert.True(t, faults.HasCode(code), "want %s, got %s", code, faults)
 }
 
+func TestSequenceScopeRequired(t *testing.T) {
+	inv := testInvoice()
+	require.NoError(t, inv.Calculate())
+	inv.Supplier.Ext = inv.Supplier.Ext.Delete(fiskal.ExtKeySequenceScope)
+
+	faults := rules.Validate(inv)
+	require.Error(t, faults)
+	assert.True(t, faults.HasCode(faultCode("43")), "want 43, got %s", faults)
+}
+
 func faultCode(n string) rules.Code {
 	return rules.GOBL.Add(fiskal.Namespace).Add("BILL-INVOICE").Add(rules.Code(n))
 }
