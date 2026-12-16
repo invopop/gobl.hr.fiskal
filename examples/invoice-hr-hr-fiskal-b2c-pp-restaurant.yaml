@@ -1,11 +1,5 @@
 # A restaurant receipt with drinks, food and a cover charge, after a real
-# receipt of 2025. On that receipt, the till also charged PP on the cover
-# charge; the law taxes only drinks, so here it pays VAT only.
-# The menu prices include VAT and, on drinks, the consumption tax (PP),
-# which share one base, the price without VAT. PP is a charge on the whole
-# invoice, so a drink's price includes VAT only: menu price x 1.25 / 1.28.
-# The charge's base is the drinks' amount without VAT, rounded to the cent:
-# (4.20 + 4.60 + 0.4 x 20.00) / 1.28 = 13.125, so 13.13.
+# receipt of 2025.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -37,11 +31,15 @@ supplier:
           code: "80432461483"
 
 lines:
+  # A drink's menu price includes VAT (25 %) and PP (3 %), both on the net
+  # price: menu price = net x 1.28. PP is a separate charge on the whole
+  # invoice, so the line takes it out: price = net x 1.25 = menu / 1.28 x 1.25.
+
   # Cider
   - quantity: 1
     item:
       name: "Somersby 0,33 l"
-      price: "4.1015625" # 4.20 x 1.25 / 1.28
+      price: "4.1015625" # menu price 4.20, without PP
     taxes:
       - cat: VAT
         rate: general
@@ -50,7 +48,7 @@ lines:
   - quantity: 1
     item:
       name: "Točeno pivo 0,5 l"
-      price: "4.4921875" # 4.60 x 1.25 / 1.28
+      price: "4.4921875" # menu price 4.60, without PP
     taxes:
       - cat: VAT
         rate: general
@@ -103,12 +101,12 @@ lines:
   - quantity: 0.4
     item:
       name: "Bijelo vino 1 l"
-      price: "19.53125" # 20.00 x 1.25 / 1.28
+      price: "19.53125" # menu price 20.00, without PP
     taxes:
       - cat: VAT
         rate: general
 
-# The consumption tax: 3 % of the drinks' amount without VAT.
+# PP: 3 % of the drinks' net amount, (4.20 + 4.60 + 0.4 x 20.00) / 1.28 = 13.13.
 charges:
   - reason: "Porez na potrošnju"
     base: "13.13"
