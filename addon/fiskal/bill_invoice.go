@@ -186,6 +186,11 @@ func billInvoiceRules() *rules.Set {
 				rules.Assert("07", fmt.Sprintf("invoice supplier ext %s must be up to 20 digits with no leading zero (OznNapUr)", ExtKeyDevice),
 					tax.ExtensionHasValidCode(ExtKeyDevice),
 				),
+				// The normalizer sets the default, so only an invoice
+				// validated without normalizing can miss it.
+				rules.Assert("43", fmt.Sprintf("invoice supplier ext requires %s: P per business premises or N per device (OznSlijed)", ExtKeySequenceScope),
+					tax.ExtensionsRequire(ExtKeySequenceScope),
+				),
 				rules.Assert("08", fmt.Sprintf("invoice supplier ext %s must be P or N (OznSlijed)", ExtKeySequenceScope),
 					tax.ExtensionHasValidCode(ExtKeySequenceScope),
 				),
