@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "fa2f00acb5f28758b63e4eb08fe8a9c906fd3accd029e75f2b9ea5261f895c7d"
+			"val": "f595f8d55c344977fa469c4e4774f1251f634ef95e2e6f95518d4fdbd86e761e"
 		}
 	},
 	"doc": {
@@ -20,9 +20,6 @@
 		"issue_date": "2026-11-06",
 		"issue_time": "20:27:53",
 		"currency": "EUR",
-		"tax": {
-			"prices_include": "VAT"
-		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
 			"tax_id": {
@@ -57,9 +54,9 @@
 				"quantity": "1",
 				"item": {
 					"name": "Somersby 0,33 l",
-					"price": "4.1015625"
+					"price": "3.28125"
 				},
-				"sum": "4.1015625",
+				"sum": "3.28125",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -71,16 +68,16 @@
 						}
 					}
 				],
-				"total": "4.1015625"
+				"total": "3.28125"
 			},
 			{
 				"i": 2,
 				"quantity": "1",
 				"item": {
 					"name": "Točeno pivo 0,5 l",
-					"price": "4.4921875"
+					"price": "3.59375"
 				},
-				"sum": "4.4921875",
+				"sum": "3.59375",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -92,16 +89,16 @@
 						}
 					}
 				],
-				"total": "4.4921875"
+				"total": "3.59375"
 			},
 			{
 				"i": 3,
 				"quantity": "1",
 				"item": {
 					"name": "BBQ burger",
-					"price": "12.90"
+					"price": "11.42"
 				},
-				"sum": "12.90",
+				"sum": "11.42",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -113,16 +110,16 @@
 						}
 					}
 				],
-				"total": "12.90"
+				"total": "11.42"
 			},
 			{
 				"i": 4,
 				"quantity": "1",
 				"item": {
 					"name": "Pašteta",
-					"price": "6.10"
+					"price": "5.40"
 				},
-				"sum": "6.10",
+				"sum": "5.40",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -134,16 +131,16 @@
 						}
 					}
 				],
-				"total": "6.10"
+				"total": "5.40"
 			},
 			{
 				"i": 5,
 				"quantity": "1",
 				"item": {
 					"name": "Kruh s lukom",
-					"price": "4.20"
+					"price": "3.72"
 				},
-				"sum": "4.20",
+				"sum": "3.72",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -155,16 +152,16 @@
 						}
 					}
 				],
-				"total": "4.20"
+				"total": "3.72"
 			},
 			{
 				"i": 6,
 				"quantity": "2",
 				"item": {
 					"name": "Postava stola",
-					"price": "0.50"
+					"price": "0.40"
 				},
-				"sum": "1.00",
+				"sum": "0.80",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -176,16 +173,16 @@
 						}
 					}
 				],
-				"total": "1.00"
+				"total": "0.80"
 			},
 			{
 				"i": 7,
 				"quantity": "1",
 				"item": {
 					"name": "Pizza tuna",
-					"price": "12.00"
+					"price": "10.62"
 				},
-				"sum": "12.00",
+				"sum": "10.62",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -197,16 +194,16 @@
 						}
 					}
 				],
-				"total": "12.00"
+				"total": "10.62"
 			},
 			{
 				"i": 8,
 				"quantity": "0.4",
 				"item": {
 					"name": "Bijelo vino 1 l",
-					"price": "19.53125"
+					"price": "15.625"
 				},
-				"sum": "7.81250",
+				"sum": "6.250",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -218,7 +215,7 @@
 						}
 					}
 				],
-				"total": "7.81250"
+				"total": "6.250"
 			}
 		],
 		"charges": [
@@ -239,15 +236,14 @@
 					"key": "cash",
 					"description": "Gotovina",
 					"percent": "100%",
-					"amount": "53.00"
+					"amount": "53.01"
 				}
 			]
 		},
 		"totals": {
-			"sum": "52.61",
+			"sum": "45.09",
 			"charge": "0.39",
-			"tax_included": "7.53",
-			"total": "45.47",
+			"total": "45.48",
 			"taxes": {
 				"categories": [
 					{
@@ -267,7 +263,7 @@
 								"ext": {
 									"untdid-tax-category": "S"
 								},
-								"base": "31.15",
+								"base": "31.16",
 								"percent": "13.0%",
 								"amount": "4.05"
 							}
@@ -278,9 +274,9 @@
 				"sum": "7.53"
 			},
 			"tax": "7.53",
-			"total_with_tax": "53.00",
-			"payable": "53.00",
-			"advance": "53.00",
+			"total_with_tax": "53.01",
+			"payable": "53.01",
+			"advance": "53.01",
 			"due": "0.00"
 		}
 	}

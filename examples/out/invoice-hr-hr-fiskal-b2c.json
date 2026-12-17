@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "2d88265bb9ed063927c5aae057b26a124324b711b32a7a3f8f349a3d8ba64873"
+			"val": "6f1120b0001ecc5919755e03fe9f50dd4f01cc6202fea6e4c4da4fd605611072"
 		}
 	},
 	"doc": {
@@ -20,9 +20,6 @@
 		"issue_date": "2026-11-06",
 		"issue_time": "13:58:10",
 		"currency": "EUR",
-		"tax": {
-			"prices_include": "VAT"
-		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
 			"tax_id": {
@@ -57,9 +54,9 @@
 				"quantity": "2",
 				"item": {
 					"name": "Kava",
-					"price": "2.50"
+					"price": "2.00"
 				},
-				"sum": "5.00",
+				"sum": "4.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -71,16 +68,16 @@
 						}
 					}
 				],
-				"total": "5.00"
+				"total": "4.00"
 			},
 			{
 				"i": 2,
 				"quantity": "1",
 				"item": {
 					"name": "Sendvič",
-					"price": "5.65"
+					"price": "5.00"
 				},
-				"sum": "5.65",
+				"sum": "5.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -92,7 +89,7 @@
 						}
 					}
 				],
-				"total": "5.65"
+				"total": "5.00"
 			}
 		],
 		"payment": {
@@ -106,8 +103,7 @@
 			]
 		},
 		"totals": {
-			"sum": "10.65",
-			"tax_included": "1.65",
+			"sum": "9.00",
 			"total": "9.00",
 			"taxes": {
 				"categories": [

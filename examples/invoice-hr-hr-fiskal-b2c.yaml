@@ -7,8 +7,6 @@ code: "1001"
 issue_date: "2026-11-06"
 issue_time: "13:58:10"
 currency: "EUR"
-tax:
-  prices_include: VAT
 
 supplier:
   name: "Invopop d.o.o."
@@ -32,14 +30,14 @@ lines:
   - quantity: 2
     item:
       name: "Kava"
-      price: "2.50"
+      price: "2.00"
     taxes:
       - cat: VAT
         rate: general
   - quantity: 1
     item:
       name: "Sendvič"
-      price: "5.65"
+      price: "5.00"
     taxes:
       - cat: VAT
         rate: reduced

@@ -1,11 +1,13 @@
 # A restaurant receipt with drinks, food and a cover charge, after a real
 # receipt of 2025. On that receipt, the till also charged PP on the cover
 # charge; the law taxes only drinks, so here it pays VAT only.
-# The menu prices include VAT and, on drinks, the consumption tax (PP),
-# which share one base, the price without VAT. PP is a charge on the whole
-# invoice, so a drink's price includes VAT only: menu price x 1.25 / 1.28.
-# The charge's base is the drinks' amount without VAT, rounded to the cent:
-# (4.20 + 4.60 + 0.4 x 20.00) / 1.28 = 13.125, so 13.13.
+# The prices are without VAT, the recommended way to send them. A drink's
+# menu price includes VAT and the consumption tax (PP), which share one
+# base, the price without VAT: menu price / 1.28, a division that always
+# ends. PP is a charge on the whole invoice, and its base is the drinks'
+# amount without VAT, rounded to the cent: 3.28125 + 3.59375 + 0.4 x 15.625
+# = 13.125, so 13.13. Food pays 13 % VAT: its prices are the menu prices /
+# 1.13, rounded to the cent, so the total is 0.01 above the real receipt.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -15,8 +17,6 @@ code: "1878"
 issue_date: "2026-11-06"
 issue_time: "20:27:53"
 currency: "EUR"
-tax:
-  prices_include: VAT
 
 supplier:
   name: "Invopop d.o.o."
@@ -41,7 +41,7 @@ lines:
   - quantity: 1
     item:
       name: "Somersby 0,33 l"
-      price: "4.1015625" # 4.20 x 1.25 / 1.28
+      price: "3.28125" # 4.20 / 1.28
     taxes:
       - cat: VAT
         rate: general
@@ -50,7 +50,7 @@ lines:
   - quantity: 1
     item:
       name: "Točeno pivo 0,5 l"
-      price: "4.4921875" # 4.60 x 1.25 / 1.28
+      price: "3.59375" # 4.60 / 1.28
     taxes:
       - cat: VAT
         rate: general
@@ -58,7 +58,7 @@ lines:
   - quantity: 1
     item:
       name: "BBQ burger"
-      price: "12.90"
+      price: "11.42" # 12.90 / 1.13
     taxes:
       - cat: VAT
         rate: reduced
@@ -67,7 +67,7 @@ lines:
   - quantity: 1
     item:
       name: "Pašteta"
-      price: "6.10"
+      price: "5.40" # 6.10 / 1.13
     taxes:
       - cat: VAT
         rate: reduced
@@ -76,7 +76,7 @@ lines:
   - quantity: 1
     item:
       name: "Kruh s lukom"
-      price: "4.20"
+      price: "3.72" # 4.20 / 1.13
     taxes:
       - cat: VAT
         rate: reduced
@@ -85,7 +85,7 @@ lines:
   - quantity: 2
     item:
       name: "Postava stola"
-      price: "0.50"
+      price: "0.40" # 0.50 / 1.25
     taxes:
       - cat: VAT
         rate: general
@@ -94,7 +94,7 @@ lines:
   - quantity: 1
     item:
       name: "Pizza tuna"
-      price: "12.00"
+      price: "10.62" # 12.00 / 1.13
     taxes:
       - cat: VAT
         rate: reduced
@@ -103,7 +103,7 @@ lines:
   - quantity: 0.4
     item:
       name: "Bijelo vino 1 l"
-      price: "19.53125" # 20.00 x 1.25 / 1.28
+      price: "15.625" # 20.00 / 1.28
     taxes:
       - cat: VAT
         rate: general
