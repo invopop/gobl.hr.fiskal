@@ -38,7 +38,7 @@ func TestQR(t *testing.T) {
 }
 
 func TestAddStamps(t *testing.T) {
-	env := loadExample(t, "cash-prices-include-vat.json")
+	env := loadExample(t, "b2c")
 	r, err := NewInvoice(env, testKey(t))
 	require.NoError(t, err)
 

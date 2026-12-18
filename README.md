@@ -291,11 +291,9 @@ supported, so such a charge must not have the key `tax`.
 
 `racun` sends CIS an invoice request, `RacunZahtjev`, with the schema's
 Croatian element names. This is the request built from the main example,
-`examples/invoice-hr-hr-fiskal-b2c.yaml`, before it is signed, with the
-meaning of each element. The test fixture
-`racun/testdata/examples/cash-prices-include-vat.json` is the same invoice
-with prices that include VAT, and gives the same request. `racun/invoice.go`
-gives the Go name of each field.
+`examples/invoice-hr-hr-fiskal-b2c.yaml`, before it is signed
+(`racun/testdata/out/b2c.xml`), with the meaning of each element.
+`racun/invoice.go` gives the Go name of each field.
 
 ```xml
 <!-- RacunZahtjev: invoice request. Sign adds an XML-DSig <Signature> that
@@ -398,8 +396,9 @@ go test ./...
 
 `examples/` holds GOBL invoices with the `hr-fiskal-b2c-v1` addon, with their
 expected JSON envelopes under `examples/out/`. They are verified via GOBL's
-shared `pkg/examples` helpers. Regenerate the golden output after
-intentional changes with:
+shared `pkg/examples` helpers, and the `racun` tests convert and fiscalize
+the same envelopes. Regenerate the golden output after intentional changes
+with:
 
 ```sh
 go test . -run TestExamples -update
@@ -407,9 +406,12 @@ go test . -run TestExamples -update
 
 ### Invoice fiscalization (`racun`)
 
-The tests convert the examples in `racun/testdata/examples` and compare them
-with `racun/testdata/out` (`-update` writes them again; the ZKI uses the
-fixed test key `racun/testdata/test-key.pem`).
+The tests convert the addon's examples, the envelopes in `examples/out/`,
+and compare them with `racun/testdata/out`, one file for each example, such
+as `b2c-pp-bar.xml` (`-update` writes them again; the ZKI uses the fixed
+test key `racun/testdata/test-key.pem`). So a change to an example shows in
+the request CIS receives, and an example needs a cassette (below) before the
+tests pass. Other cases start from an example and change it in the test.
 
 Every call to CIS is replayed from a cassette in `racun/testdata/cistest/`:
 CIS test's real, signed answer (`<name>-answer.xml`) and what the replay
