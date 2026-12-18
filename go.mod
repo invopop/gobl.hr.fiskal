@@ -5,7 +5,7 @@ go 1.25.0
 require (
 	github.com/beevik/etree v1.8.1
 	github.com/google/uuid v1.6.0
-	github.com/invopop/gobl v0.513.0
+	github.com/invopop/gobl v0.512.1-0.20261203134519-4bb453365ed3
 	github.com/russellhaering/goxmldsig v1.6.1
 	github.com/stretchr/testify v1.11.1
 	software.sslmate.com/src/go-pkcs12 v0.7.4

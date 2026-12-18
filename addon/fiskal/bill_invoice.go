@@ -264,12 +264,13 @@ func billInvoiceRules() *rules.Set {
 				is.Func("no rounding", totalsHaveNoRounding),
 			),
 		),
-		// The consumption tax (PP) is a charge on the whole invoice, labelled
-		// PP in hr-fiskal-tax-category, as hr-eracun-v1 writes it. GOBL works
-		// out its amount from its percent and base, and racun sends each one
+		// The consumption tax (PP) is a tax on the lines or a charge on the
+		// whole invoice (see consumption_tax.go), and racun sends each rate
 		// as a Pnp entry, with no other check: these rules are the only one.
-		//
-		// PP is not part of the VAT base, so the charge has no taxes. CIS
+		rules.Assert("44", "invoice must carry the consumption tax (PP) as a tax or as a charge, not both: both would charge PP twice on the same drinks",
+			is.Func("PP in one form", ppInOneForm),
+		),
+		// A PP charge has no taxes, as PP is not part of the VAT base. CIS
 		// receives one entry for each rate, so the drinks at one rate share
 		// one charge: two charges would round twice, and CIS would get a
 		// total that is not the sum of its entries (check v166).
@@ -337,12 +338,13 @@ func billInvoiceRules() *rules.Set {
 		),
 		rules.Field("lines",
 			rules.Each(
-				// PP is a tax on the drinks the invoice sells, which CIS
-				// receives as one entry for each rate, not per line.
+				// A PP charge is on the whole invoice: CIS receives one entry
+				// for each rate, not per line. A line charge can still carry
+				// PP as a tax.
 				rules.Field("charges",
 					rules.Each(
 						rules.Field("ext",
-							rules.Assert("42", fmt.Sprintf("invoice line charge must not have %s: the consumption tax (PP) is a charge on the whole invoice", ExtKeyTaxCategory),
+							rules.Assert("42", fmt.Sprintf("invoice line charge must not have %s: the consumption tax (PP) charge is on the whole invoice", ExtKeyTaxCategory),
 								tax.ExtensionsExclude(ExtKeyTaxCategory),
 							),
 						),
@@ -369,19 +371,20 @@ var allowedVATPercents = []num.Percentage{
 
 // taxComboRules refuse the taxes that the racun conversion does not support
 // yet, for the same reason as rules 18 to 23 of the invoice: taxes other
-// than VAT, and reverse charge, whose report to CIS is still to confirm.
-// Rule 03 refuses a rate that CIS refuses (error 182), as the invoice would
-// be numbered and then never fiscalized.
+// than VAT and the consumption tax (PP), and reverse charge, whose report to
+// CIS is still to confirm. Rules 03 and 04 refuse a rate that CIS refuses
+// (errors 182 to 184), as the invoice would be numbered and then never
+// fiscalized.
 //
-// The consumption tax (PP) is a charge on the whole invoice, not a tax of a
-// line, discount or charge. The hr regime has no PP tax category since gobl
-// v0.513.0 (invopop/gobl#1055), so GOBL itself refuses PP in a tax set, and
-// rule 06, which gave that category its own message, is gone.
+// PP as a tax goes on each line of a drink, next to its VAT: both taxes have
+// the same base, the price without VAT (Local Taxes Act, Art. 23(2)). The
+// regime gives PP no rates, as each municipality sets its own, so the combo
+// gives the percent.
 func taxComboRules() *rules.Set {
 	return rules.For(new(tax.Combo),
 		rules.Field("cat",
-			rules.Assert("01", "tax category must be VAT: other taxes are not supported yet",
-				is.In(tax.CategoryVAT),
+			rules.Assert("01", "tax category must be VAT or PP: other taxes are not supported yet",
+				is.In(tax.CategoryVAT, hr.TaxCategoryPP),
 			),
 		),
 		rules.Field("key",
@@ -393,6 +396,13 @@ func taxComboRules() *rules.Set {
 			rules.Field("percent",
 				rules.AssertIfPresent("03", "VAT percent must be 0, 5, 13 or 25 %: CIS refuses other rates (error 182)",
 					is.Func("allowed VAT percent", percentAllowed),
+				),
+			),
+		),
+		rules.When(is.Func("category is PP", taxComboIsPP),
+			rules.Field("percent",
+				rules.Assert("04", "consumption tax (PP) requires the municipality's rate as its percent, from 0 to 3 %: CIS refuses other rates (errors 183 and 184)",
+					is.Present, is.Func("allowed PP percent", ppPercentAllowed),
 				),
 			),
 		),

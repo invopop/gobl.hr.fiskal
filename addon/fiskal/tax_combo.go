@@ -12,7 +12,9 @@ import (
 // add up to one total. CIS needs them apart: the exempt amount
 // (IznosOslobPdv) and the amount not subject to tax (IznosNePodlOpor).
 //
-// The code classifies a supply for VAT, so other taxes get none.
+// The code classifies a supply for VAT, so other taxes get none: for the
+// consumption tax (PP), EN 16931 would set O, which says the line is outside
+// the scope of the tax while PP is charged on it.
 func normalizeTaxCombo(tc *tax.Combo) {
 	if tc == nil || tc.Category != tax.CategoryVAT {
 		return

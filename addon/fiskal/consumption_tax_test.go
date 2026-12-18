@@ -8,6 +8,7 @@ import (
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
+	"github.com/invopop/gobl/regimes/hr"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/tax"
 	"github.com/stretchr/testify/assert"
@@ -188,43 +189,136 @@ func TestConsumptionTaxChargeRules(t *testing.T) {
 	})
 }
 
-// The hr regime has no PP tax category since gobl v0.513.0, so GOBL refuses
-// the consumption tax in a tax set, wherever it is, before the addon's rules.
-func TestConsumptionTaxCategoryRefused(t *testing.T) {
-	vatAndPP := func() tax.Set {
-		return tax.Set{
-			{Category: tax.CategoryVAT, Rate: tax.RateGeneral},
-			{Category: ppCategory, Percent: &threePercent},
-		}
+// vatAndPP are the taxes of a drink with PP as a tax: 25 % VAT and the
+// municipality's PP rate.
+func vatAndPP(percent num.Percentage) tax.Set {
+	return tax.Set{
+		{Category: tax.CategoryVAT, Rate: tax.RateGeneral},
+		{Category: hr.TaxCategoryPP, Percent: &percent},
 	}
+}
+
+// twoDrinksWithPP is a line of two drinks with 25 % VAT and 3 % PP as taxes.
+func twoDrinksWithPP(price string) *bill.Line {
+	l := drinkLine(2, price)
+	l.Taxes = vatAndPP(threePercent)
+	return l
+}
+
+// The same Trogir bar receipt with PP as a tax on the line: GOBL works out
+// the base of PP from the line, and the totals match the charge form.
+func TestConsumptionTaxAsTax(t *testing.T) {
+	t.Run("prices that include VAT", func(t *testing.T) {
+		inv := testInvoice()
+		inv.Tax.PricesInclude = tax.CategoryVAT
+		inv.Lines = []*bill.Line{twoDrinksWithPP("3.90625")} // 4.00 × 1.25 / 1.28
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+
+		base, pp := categoryTotal(t, inv, hr.TaxCategoryPP)
+		assert.Equal(t, []string{"6.25", "0.19"}, []string{base, pp})
+		base, vat := categoryTotal(t, inv, tax.CategoryVAT)
+		assert.Equal(t, []string{"6.25", "1.56"}, []string{base, vat}, "PP is not part of the VAT base")
+		assert.Equal(t, "8.00", inv.Totals.Payable.String())
+	})
+	t.Run("prices without VAT", func(t *testing.T) {
+		inv := testInvoice()
+		inv.Lines = []*bill.Line{twoDrinksWithPP("3.125")} // 4.00 / 1.28
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+		assert.Equal(t, "8.00", inv.Totals.Payable.String())
+	})
+	t.Run("a supplier not registered for VAT", func(t *testing.T) {
+		inv := smallTaxpayer()
+		inv.Lines = []*bill.Line{twoDrinksWithPP("3.125")}
+		inv.Lines[0].Taxes[0] = &tax.Combo{Category: tax.CategoryVAT, Key: tax.KeyExempt}
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+		assert.Equal(t, "6.44", inv.Totals.Payable.String())
+	})
+	t.Run("a discount with PP lowers the base of PP", func(t *testing.T) {
+		inv := testInvoice()
+		inv.Lines = []*bill.Line{twoDrinksWithPP("3.125")}
+		inv.Discounts = []*bill.Discount{{Amount: num.MakeAmount(125, 2), Reason: "Popust", Taxes: vatAndPP(threePercent)}}
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+		base, pp := categoryTotal(t, inv, hr.TaxCategoryPP)
+		assert.Equal(t, []string{"5.00", "0.15"}, []string{base, pp})
+	})
+	t.Run("food without PP next to a drink with it", func(t *testing.T) {
+		inv := testInvoice()
+		inv.Lines = []*bill.Line{twoDrinksWithPP("3.125"), drinkLine(1, "10.00")}
+		inv.Lines[1].Item.Name = "Burger"
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+		base, _ := categoryTotal(t, inv, hr.TaxCategoryPP)
+		assert.Equal(t, "6.25", base, "only the drink carries PP")
+	})
+}
+
+func TestConsumptionTaxAsTaxRules(t *testing.T) {
 	tests := []struct {
 		name string
 		edit func(*bill.Invoice)
+		code rules.Code
 	}{
-		{"on a line", func(inv *bill.Invoice) { inv.Lines[0].Taxes = vatAndPP() }},
-		{"on a discount", func(inv *bill.Invoice) {
-			inv.Discounts = []*bill.Discount{{Amount: num.MakeAmount(10, 2), Reason: "Popust", Taxes: vatAndPP()}}
-		}},
-		{"on a charge", func(inv *bill.Invoice) {
-			inv.Charges = []*bill.Charge{{Amount: num.MakeAmount(10, 2), Reason: "Glazba uživo", Taxes: vatAndPP()}}
-		}},
-		{"on a charge labelled PP", func(inv *bill.Invoice) {
-			c := ppCharge("5.00", threePercent)
-			c.Taxes = tax.Set{{Category: ppCategory, Percent: &threePercent}}
-			inv.Charges = []*bill.Charge{c}
-		}},
+		{"PP without a percent", func(inv *bill.Invoice) {
+			inv.Lines[0].Taxes = tax.Set{
+				{Category: tax.CategoryVAT, Rate: tax.RateGeneral},
+				{Category: hr.TaxCategoryPP},
+			}
+		}, taxComboFault("04")},
+		{"PP above 3 %", func(inv *bill.Invoice) {
+			inv.Lines[0].Taxes = vatAndPP(num.MakePercentage(35, 3))
+		}, taxComboFault("04")},
+		{"PP alone, without VAT", func(inv *bill.Invoice) {
+			inv.Lines[0].Taxes = tax.Set{{Category: hr.TaxCategoryPP, Percent: &threePercent}}
+		}, faultCode("23")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			inv := testInvoice()
 			tt.edit(inv)
-			err := inv.Calculate()
-			require.Error(t, err)
-			assert.Contains(t, err.Error(), "invalid-category: 'PP' not defined in regime")
+			assertFault(t, inv, tt.code)
 		})
 	}
 }
 
-// ppCategory is the code the hr regime gave the consumption tax as a tax
-// category before gobl v0.513.0 removed it (invopop/gobl#1055).
-const ppCategory cbc.Code = "PP"
+func taxComboFault(n string) rules.Code {
+	return rules.GOBL.Add(fiskal.Namespace).Add("TAX-COMBO").Add(rules.Code(n))
+}
+
+// An invoice carries PP as a tax or as a charge, never both, wherever the
+// tax is.
+func TestConsumptionTaxInOneForm(t *testing.T) {
+	tests := []struct {
+		name string
+		edit func(*bill.Invoice)
+	}{
+		{"a line with PP and a PP charge", func(inv *bill.Invoice) {
+			inv.Lines[0].Taxes = vatAndPP(threePercent)
+		}},
+		{"a discount with PP and a PP charge", func(inv *bill.Invoice) {
+			inv.Discounts = []*bill.Discount{{Amount: num.MakeAmount(10, 2), Reason: "Popust", Taxes: vatAndPP(threePercent)}}
+		}},
+		{"a charge with PP and a PP charge", func(inv *bill.Invoice) {
+			inv.Charges = append(inv.Charges, &bill.Charge{Amount: num.MakeAmount(10, 2), Reason: "Glazba uživo", Taxes: vatAndPP(threePercent)})
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			inv := testInvoice()
+			inv.Charges = []*bill.Charge{ppCharge("5.00", threePercent)}
+			tt.edit(inv)
+			assertFault(t, inv, faultCode("44"))
+		})
+	}
+	t.Run("a PP charge with PP as its tax", func(t *testing.T) {
+		inv := testInvoice()
+		c := ppCharge("5.00", threePercent)
+		c.Taxes = tax.Set{{Category: hr.TaxCategoryPP, Percent: &threePercent}}
+		inv.Charges = []*bill.Charge{c}
+		assertFault(t, inv, faultCode("37"))
+		assertFault(t, inv, faultCode("44"))
+	})
+}
