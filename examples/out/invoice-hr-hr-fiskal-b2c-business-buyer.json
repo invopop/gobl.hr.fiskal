@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "fe8402ae91c61330aec5220c04a6a3bbd916fe2f056a51c9f1f2f3cfa744e3f5"
+			"val": "e8f193b62c3c744725910cb0be8b03fd9ae42879e1fe5bc78880cfc8c9ab928a"
 		}
 	},
 	"doc": {
@@ -13,12 +13,12 @@
 		"$addons": [
 			"hr-fiskal-b2c-v1"
 		],
-		"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a16",
+		"uuid": "019a5a3e-6c1e-7d4a-9b8e-2f4c6a8d0e14",
 		"type": "standard",
 		"series": "SHOP1",
-		"code": "1457",
+		"code": "1003",
 		"issue_date": "2026-11-06",
-		"issue_time": "16:07:00",
+		"issue_time": "09:30:00",
 		"currency": "EUR",
 		"supplier": {
 			"name": "Invopop d.o.o.",
@@ -48,55 +48,44 @@
 				"hr-fiskal-vat-status": "registered"
 			}
 		},
+		"customer": {
+			"name": "Kupac d.o.o.",
+			"tax_id": {
+				"country": "HR",
+				"code": "12345678903"
+			}
+		},
 		"lines": [
 			{
 				"i": 1,
-				"quantity": "2",
+				"quantity": "4",
 				"item": {
-					"name": "Pelinkovac 0,03 l",
-					"price": "3.20"
+					"name": "Knjiga",
+					"price": "25.00"
 				},
-				"sum": "6.40",
+				"sum": "100.00",
 				"taxes": [
 					{
 						"cat": "VAT",
 						"key": "standard",
-						"rate": "general",
-						"percent": "25.0%",
+						"rate": "super-reduced",
+						"percent": "5.0%",
 						"ext": {
 							"untdid-tax-category": "S"
 						}
 					}
 				],
-				"total": "6.40"
-			}
-		],
-		"charges": [
-			{
-				"i": 1,
-				"reason": "Porez na potrošnju",
-				"base": "6.40",
-				"percent": "3%",
-				"amount": "0.19",
-				"ext": {
-					"hr-fiskal-tax-category": "PP"
-				}
+				"total": "100.00"
 			}
 		],
 		"payment": {
-			"advances": [
-				{
-					"key": "cash",
-					"description": "Gotovina",
-					"percent": "100%",
-					"amount": "8.19"
-				}
-			]
+			"instructions": {
+				"key": "card"
+			}
 		},
 		"totals": {
-			"sum": "6.40",
-			"charge": "0.19",
-			"total": "6.59",
+			"sum": "100.00",
+			"total": "100.00",
 			"taxes": {
 				"categories": [
 					{
@@ -107,21 +96,19 @@
 								"ext": {
 									"untdid-tax-category": "S"
 								},
-								"base": "6.40",
-								"percent": "25.0%",
-								"amount": "1.60"
+								"base": "100.00",
+								"percent": "5.0%",
+								"amount": "5.00"
 							}
 						],
-						"amount": "1.60"
+						"amount": "5.00"
 					}
 				],
-				"sum": "1.60"
+				"sum": "5.00"
 			},
-			"tax": "1.60",
-			"total_with_tax": "8.19",
-			"payable": "8.19",
-			"advance": "8.19",
-			"due": "0.00"
+			"tax": "5.00",
+			"total_with_tax": "105.00",
+			"payable": "105.00"
 		}
 	}
 }

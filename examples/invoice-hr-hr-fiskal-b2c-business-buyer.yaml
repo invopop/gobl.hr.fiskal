@@ -1,0 +1,51 @@
+# A Croatian business buys four books and pays by card. CIS must receive
+# the OIB of a business buyer that pays in cash or by card
+# (OibPrimateljaRacuna), so the customer has a Croatian tax ID with its OIB.
+# Books pay the 5 % VAT rate ("super-reduced" in GOBL).
+$schema: "https://gobl.org/draft-0/bill/invoice"
+$regime: "HR"
+$addons: ["hr-fiskal-b2c-v1"]
+uuid: "019a5a3e-6c1e-7d4a-9b8e-2f4c6a8d0e14"
+type: standard
+code: "1003"
+issue_date: "2026-11-06"
+issue_time: "09:30:00"
+currency: "EUR"
+
+supplier:
+  name: "Invopop d.o.o."
+  tax_id:
+    country: "HR"
+    code: "80432461483"
+  ext:
+    hr-fiskal-vat-status: "registered"
+    hr-fiskal-premises: "SHOP1"
+    hr-fiskal-device: "1"
+  people:
+    - key: operator
+      name:
+        given: "Ivan"
+        surname: "Horvat"
+      identities:
+        - type: OIB
+          code: "80432461483"
+
+customer:
+  name: "Kupac d.o.o."
+  tax_id:
+    country: "HR"
+    code: "12345678903"
+
+lines:
+  # Book
+  - quantity: 4
+    item:
+      name: "Knjiga"
+      price: "25.00"
+    taxes:
+      - cat: VAT
+        rate: super-reduced
+
+payment:
+  instructions:
+    key: card

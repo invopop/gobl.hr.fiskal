@@ -36,8 +36,11 @@ var (
 )
 
 const (
-	examplesDir = "testdata/examples"
-	outDir      = "testdata/out"
+	// The tests convert the addon's examples, as calculated envelopes, so
+	// that an example can't drift from what racun sends to CIS.
+	examplesDir    = "../examples/out"
+	examplesPrefix = "invoice-hr-hr-fiskal-"
+	outDir         = "testdata/out"
 	// fiveEuros is an amount several examples share.
 	fiveEuros = "5.00"
 )
@@ -55,15 +58,14 @@ func testKey(t *testing.T) *rsa.PrivateKey {
 	return key
 }
 
-// loadExample reads and calculates the example invoice in name.
+// loadExample reads the envelope of the addon example name, such as
+// "b2c-pp-bar".
 func loadExample(t *testing.T, name string) *gobl.Envelope {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(examplesDir, name))
+	data, err := os.ReadFile(filepath.Join(examplesDir, examplesPrefix+name+".json"))
 	require.NoError(t, err)
-	inv := new(bill.Invoice)
-	require.NoError(t, json.Unmarshal(data, inv))
-	env, err := gobl.Envelop(inv)
-	require.NoError(t, err)
+	env := new(gobl.Envelope)
+	require.NoError(t, json.Unmarshal(data, env))
 	return env
 }
 
@@ -81,21 +83,28 @@ func requestFor(r *Invoice) *InvoiceRequest {
 
 func examples(t *testing.T) []string {
 	t.Helper()
-	names, err := filepath.Glob(filepath.Join(examplesDir, "*.json"))
+	files, err := filepath.Glob(filepath.Join(examplesDir, examplesPrefix+"*.json"))
 	require.NoError(t, err)
-	require.NotEmpty(t, names)
-	for i, n := range names {
-		names[i] = filepath.Base(n)
+	require.NotEmpty(t, files)
+	names := make([]string, len(files))
+	for i, f := range files {
+		names[i] = strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), examplesPrefix), ".json")
 	}
 	return names
 }
 
 func outName(example string) string {
-	return filepath.Join(outDir, strings.TrimSuffix(example, ".json")+".xml")
+	return filepath.Join(outDir, example+".xml")
 }
 
-// TestExamples converts each example invoice and compares the request with
-// the one in testdata/out. Run with -update to write them again.
+// Invopop numbers an invoice before it is fiscalized, so an invoice the
+// addon accepts must always convert: a numbered invoice that is never
+// issued leaves a gap in the sequence (Art. 9(2) of the Fiscalization Act).
+// The conversion does not check the invoice again; the addon rules refuse,
+// before the invoice is numbered, what it can't convert.
+
+// TestExamples converts each example of the addon and compares the request
+// with the one in testdata/out. Run with -update to write them again.
 func TestExamples(t *testing.T) {
 	key := testKey(t)
 	for _, name := range examples(t) {
@@ -119,8 +128,8 @@ func TestExamples(t *testing.T) {
 
 func TestExampleValues(t *testing.T) {
 	key := testKey(t)
-	t.Run("prices with VAT included, paid in cash", func(t *testing.T) {
-		r, err := NewInvoice(loadExample(t, "cash-prices-include-vat.json"), key)
+	t.Run("prices without VAT, paid in cash", func(t *testing.T) {
+		r, err := NewInvoice(loadExample(t, "b2c"), key)
 		require.NoError(t, err)
 		assert.Equal(t, invopopOIB, r.IssuerOIB)
 		assert.True(t, r.InVATSystem)
@@ -138,7 +147,7 @@ func TestExampleValues(t *testing.T) {
 		assert.Empty(t, r.BuyerOIB)
 	})
 	t.Run("an exempt line, paid by card and in cash", func(t *testing.T) {
-		r, err := NewInvoice(loadExample(t, "exempt-card-and-cash.json"), key)
+		r, err := NewInvoice(loadExample(t, "b2c-exempt-mixed-payment"), key)
 		require.NoError(t, err)
 		assert.Equal(t, []*Tax{{Rate: "25.00", Base: "10.00", Amount: "2.50"}}, r.VAT)
 		assert.Equal(t, "20.00", r.VATExemptAmount)
@@ -146,7 +155,7 @@ func TestExampleValues(t *testing.T) {
 		assert.Equal(t, PaymentOther, r.PaymentMethod)
 	})
 	t.Run("a Croatian business buyer, paid by card", func(t *testing.T) {
-		r, err := NewInvoice(loadExample(t, "business-buyer-card.json"), key)
+		r, err := NewInvoice(loadExample(t, "b2c-business-buyer"), key)
 		require.NoError(t, err)
 		assert.Equal(t, []*Tax{{Rate: "5.00", Base: "100.00", Amount: fiveEuros}}, r.VAT)
 		assert.Equal(t, "105.00", r.Total)
@@ -155,11 +164,11 @@ func TestExampleValues(t *testing.T) {
 	})
 }
 
-// withCharges is the cash-prices-include-vat example with document-level
-// charges and discounts added, calculated again.
+// withCharges is the main example with document-level charges and
+// discounts added, calculated again.
 func withCharges(t *testing.T, charges []*bill.Charge, discounts []*bill.Discount) *bill.Invoice {
 	t.Helper()
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c").Extract().(*bill.Invoice)
 	inv.Charges = charges
 	inv.Discounts = discounts
 	require.NoError(t, inv.Calculate())
@@ -174,26 +183,26 @@ func TestChargesAndDiscountsWithVAT(t *testing.T) {
 		r, err := FromInvoice(inv, key)
 		require.NoError(t, err)
 		assert.Equal(t, []*Tax{
-			{Rate: "25.00", Base: "4.80", Amount: "1.20"},
+			{Rate: "25.00", Base: fiveEuros, Amount: "1.25"},
 			{Rate: "13.00", Base: fiveEuros, Amount: "0.65"},
 		}, r.VAT)
-		assert.Equal(t, "11.65", r.Total)
+		assert.Equal(t, "11.90", r.Total)
 	})
 	t.Run("a discount", func(t *testing.T) {
 		inv := withCharges(t, nil, []*bill.Discount{{Amount: num.MakeAmount(100, 2), Reason: "Promo", Taxes: general}})
 		r, err := FromInvoice(inv, key)
 		require.NoError(t, err)
 		assert.Equal(t, []*Tax{
-			{Rate: "25.00", Base: "3.20", Amount: "0.80"},
+			{Rate: "25.00", Base: "3.00", Amount: "0.75"},
 			{Rate: "13.00", Base: fiveEuros, Amount: "0.65"},
 		}, r.VAT)
-		assert.Equal(t, "9.65", r.Total)
+		assert.Equal(t, "9.40", r.Total)
 	})
 }
 
 func TestZKIMatchesInvoice(t *testing.T) {
 	key := testKey(t)
-	r, err := NewInvoice(loadExample(t, "cash-prices-include-vat.json"), key)
+	r, err := NewInvoice(loadExample(t, "b2c"), key)
 	require.NoError(t, err)
 	zki, err := ZKI(key, &ZKIInput{
 		IssuerOIB: invopopOIB,
@@ -210,7 +219,7 @@ func TestZKIMatchesInvoice(t *testing.T) {
 // a time.Time in Europe/Zagreb would move it to 03:30.
 func TestIssueTimeInClockChange(t *testing.T) {
 	key := testKey(t)
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c").Extract().(*bill.Invoice)
 	inv.IssueDate = cal.MakeDate(2026, 3, 29)
 	inv.IssueTime = cal.NewTime(2, 30, 0)
 	r, err := FromInvoice(inv, key)
@@ -229,7 +238,7 @@ func TestIssueTimeInClockChange(t *testing.T) {
 // An invoice issued at midnight is valid and converts: 00:00:00 is the zero
 // value of cal.Time, but not a missing time.
 func TestIssueTimeAtMidnight(t *testing.T) {
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c").Extract().(*bill.Invoice)
 	inv.IssueTime = cal.NewTime(0, 0, 0)
 	require.NoError(t, inv.Calculate())
 	require.NoError(t, rules.Validate(inv))
@@ -240,10 +249,8 @@ func TestIssueTimeAtMidnight(t *testing.T) {
 
 // The exempt total keeps its cents.
 func TestExemptCents(t *testing.T) {
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
-	for _, l := range inv.Lines {
-		l.Taxes = tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyExempt}}
-	}
+	inv := exemptLinesWithCents(t)
+	registered(inv)
 	require.NoError(t, inv.Calculate())
 	r, err := FromInvoice(inv, testKey(t))
 	require.NoError(t, err)
@@ -254,7 +261,7 @@ func TestExemptCents(t *testing.T) {
 
 func TestAddonExtensions(t *testing.T) {
 	key := testKey(t)
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c").Extract().(*bill.Invoice)
 	inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeySequenceScope, fiskal.SequenceDevice)
 	notRegistered(inv)
 	r, err := FromInvoice(inv, key)
@@ -268,13 +275,7 @@ func TestAddonExtensions(t *testing.T) {
 // sales are reported as the exempt amount, with no VAT breakdown. The amount
 // has cents, which the exempt total once rounded away.
 func TestSmallTaxpayer(t *testing.T) {
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
-	notRegistered(inv)
-	inv.Tax.PricesInclude = ""
-	for _, l := range inv.Lines {
-		l.Taxes = tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyExempt}}
-	}
-	require.NoError(t, inv.Calculate())
+	inv := exemptLinesWithCents(t)
 	r, err := FromInvoice(inv, testKey(t))
 	require.NoError(t, err)
 	assert.False(t, r.InVATSystem)
@@ -289,9 +290,7 @@ func TestSmallTaxpayer(t *testing.T) {
 func TestSmallTaxpayerSendsOnlyTheTotal(t *testing.T) {
 	for _, key := range []cbc.Key{tax.KeyExempt, tax.KeyOutsideScope, tax.KeyZero} {
 		t.Run(key.String(), func(t *testing.T) {
-			inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
-			notRegistered(inv)
-			inv.Tax.PricesInclude = ""
+			inv := exemptLinesWithCents(t)
 			for _, l := range inv.Lines {
 				l.Taxes = tax.Set{{Category: tax.CategoryVAT, Key: key}}
 			}
@@ -310,8 +309,8 @@ func TestSmallTaxpayerSendsOnlyTheTotal(t *testing.T) {
 // An exempt line and an outside-scope line are reported apart, each with
 // its cents.
 func TestExemptAndOutsideScope(t *testing.T) {
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
-	inv.Lines[0].Taxes = tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyExempt}}
+	inv := exemptLinesWithCents(t)
+	registered(inv)
 	inv.Lines[1].Taxes = tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyOutsideScope}}
 	require.NoError(t, inv.Calculate())
 	r, err := FromInvoice(inv, testKey(t))
@@ -341,7 +340,6 @@ func ppCharge(base string, percent num.Percentage) *bill.Charge {
 // receipt: 2 × 4.00 on the menu, which includes VAT and a 3 % PP, so a net
 // price of 4.00 / 1.28, and PP as a charge on their net amount.
 func drinksWithPPCharge(inv *bill.Invoice, vat *tax.Combo) {
-	inv.Tax.PricesInclude = ""
 	inv.Lines = []*bill.Line{{
 		Quantity: num.MakeAmount(2, 0),
 		Item:     &org.Item{Name: "Pelinkovac 0,03 l", Price: num.NewAmount(3125, 3)},
@@ -354,7 +352,7 @@ func drinksWithPPCharge(inv *bill.Invoice, vat *tax.Combo) {
 // holds both taxes, as on a real receipt of a Trogir bar (Feb 2025): CIS
 // checks that the total is the VAT bases, VAT and PP (check v166).
 func TestConsumptionTaxCharge(t *testing.T) {
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c").Extract().(*bill.Invoice)
 	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
 	require.NoError(t, inv.Calculate())
 	require.NoError(t, rules.Validate(inv))
@@ -370,7 +368,7 @@ func TestConsumptionTaxCharge(t *testing.T) {
 
 // Each rate is its own Pnp entry, next to a fee, which stays a fee.
 func TestConsumptionTaxChargesAtTwoRates(t *testing.T) {
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c").Extract().(*bill.Invoice)
 	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
 	inv.Charges = []*bill.Charge{
 		ppCharge("4.00", num.MakePercentage(3, 2)),
@@ -393,7 +391,7 @@ func TestConsumptionTaxChargesAtTwoRates(t *testing.T) {
 // An issuer not registered for VAT pays the consumption tax too, so CIS
 // gets the PP charge without the VAT breakdown, as with the PP tax.
 func TestSmallTaxpayerConsumptionTaxCharge(t *testing.T) {
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c").Extract().(*bill.Invoice)
 	notRegistered(inv)
 	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Key: tax.KeyExempt})
 	require.NoError(t, inv.Calculate())
@@ -411,7 +409,7 @@ func TestSmallTaxpayerConsumptionTaxCharge(t *testing.T) {
 // An invoice in another currency sends its PP charge in euros too: its
 // base as well as its amount.
 func TestConsumptionTaxChargeInAnotherCurrency(t *testing.T) {
-	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c").Extract().(*bill.Invoice)
 	drinksWithPPCharge(inv, &tax.Combo{Category: tax.CategoryVAT, Rate: tax.RateGeneral})
 	inv.Currency = "USD"
 	inv.ExchangeRates = []*currency.ExchangeRate{{From: "USD", To: "EUR", Amount: num.MakeAmount(8, 1)}}
@@ -443,12 +441,7 @@ func TestFees(t *testing.T) {
 		assert.Equal(t, "10.85", r.Total)
 	})
 	t.Run("not registered for VAT", func(t *testing.T) {
-		inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
-		notRegistered(inv)
-		inv.Tax.PricesInclude = ""
-		for _, l := range inv.Lines {
-			l.Taxes = tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyExempt}}
-		}
+		inv := exemptLinesWithCents(t)
 		inv.Charges = []*bill.Charge{deposit}
 		require.NoError(t, inv.Calculate())
 		require.NoError(t, rules.Validate(inv))
@@ -471,7 +464,7 @@ func TestFees(t *testing.T) {
 // CIS in euros, converted with its exchange rate, and that the caller's
 // invoice keeps its currency.
 func TestAnotherCurrency(t *testing.T) {
-	inv := loadExample(t, "business-buyer-card.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c-business-buyer").Extract().(*bill.Invoice)
 	inv.Currency = "USD"
 	inv.ExchangeRates = []*currency.ExchangeRate{{From: "USD", To: "EUR", Amount: num.MakeAmount(875, 3)}}
 	require.NoError(t, inv.Calculate())
@@ -489,7 +482,7 @@ func TestAnotherCurrency(t *testing.T) {
 // A discount given as a percent of a base of its own is converted to euros
 // with its base, which GOBL's ConvertInto leaves in the invoice's currency.
 func TestDiscountBaseInAnotherCurrency(t *testing.T) {
-	inv := loadExample(t, "business-buyer-card.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c-business-buyer").Extract().(*bill.Invoice)
 	inv.Currency = "USD"
 	inv.ExchangeRates = []*currency.ExchangeRate{{From: "USD", To: "EUR", Amount: num.MakeAmount(8, 1)}}
 	inv.Discounts = []*bill.Discount{{
@@ -508,7 +501,7 @@ func TestDiscountBaseInAnotherCurrency(t *testing.T) {
 }
 
 func TestBuyerOIBNotWithTransfer(t *testing.T) {
-	inv := loadExample(t, "business-buyer-card.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c-business-buyer").Extract().(*bill.Invoice)
 	inv.Payment.Instructions.Key = pay.MeansKeyCreditTransfer
 	r, err := FromInvoice(inv, testKey(t))
 	require.NoError(t, err)
@@ -533,7 +526,7 @@ func TestErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			env := loadExample(t, "cash-prices-include-vat.json")
+			env := loadExample(t, "b2c")
 			inv := env.Extract().(*bill.Invoice)
 			tt.inv(inv)
 			_, err := FromInvoice(inv, key)
@@ -612,7 +605,7 @@ func checkSchema(t *testing.T, docs map[string][]byte) {
 	}
 	var files []string
 	for name, doc := range docs {
-		file := strings.TrimSuffix(name, ".json") + ".xml"
+		file := name + ".xml"
 		require.NoError(t, os.WriteFile(filepath.Join(dir, file), doc, 0o644)) //nolint:gosec
 		files = append(files, "/w/"+file)
 	}
@@ -628,10 +621,22 @@ func notRegistered(inv *bill.Invoice) {
 	inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeyVATStatus, fiskal.VATStatusNotRegistered)
 }
 
+// registered makes the supplier one registered for VAT.
+func registered(inv *bill.Invoice) {
+	inv.Supplier.Ext = inv.Supplier.Ext.Set(fiskal.ExtKeyVATStatus, fiskal.VATStatusRegistered)
+}
+
+// exemptLinesWithCents is the small-taxpayer example: a supplier not
+// registered for VAT, with exempt lines whose total, 10.65, has cents.
+func exemptLinesWithCents(t *testing.T) *bill.Invoice {
+	t.Helper()
+	return loadExample(t, "b2c-small-taxpayer").Extract().(*bill.Invoice)
+}
+
 // A Croatian business buyer not registered for VAT gives its OIB in its tax
 // ID, as one registered for VAT does.
 func TestBuyerOIBNotRegisteredForVAT(t *testing.T) {
-	inv := loadExample(t, "business-buyer-card.json").Extract().(*bill.Invoice)
+	inv := loadExample(t, "b2c-business-buyer").Extract().(*bill.Invoice)
 	inv.Customer.TaxID = &tax.Identity{Country: "HR", Code: "12345678903"}
 	r, err := FromInvoice(inv, testKey(t))
 	require.NoError(t, err)
@@ -641,7 +646,7 @@ func TestBuyerOIBNotRegisteredForVAT(t *testing.T) {
 // A private person has no tax ID, so its OIB identity is not sent: CIS takes
 // the buyer's OIB only for a B2B invoice.
 func TestPrivateBuyerOIB(t *testing.T) {
-	env := loadExample(t, "cash-prices-include-vat.json")
+	env := loadExample(t, "b2c")
 	inv := env.Extract().(*bill.Invoice)
 	inv.Customer = &org.Party{
 		Name:       "Ivana Horvat",

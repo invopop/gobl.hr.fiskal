@@ -11,8 +11,6 @@ code: "2210"
 issue_date: "2026-11-06"
 issue_time: "18:42:10"
 currency: "EUR"
-tax:
-  prices_include: VAT
 
 supplier:
   name: "Invopop d.o.o."
@@ -37,7 +35,7 @@ lines:
   - quantity: 6
     item:
       name: "Pivo 0,5 l limenka"
-      price: "1.29"
+      price: "1.04"
     taxes:
       - cat: VAT
         rate: general
@@ -46,7 +44,7 @@ lines:
   - quantity: 2
     item:
       name: "Mineralna voda 1,5 l"
-      price: "0.89"
+      price: "0.72"
     taxes:
       - cat: VAT
         rate: general

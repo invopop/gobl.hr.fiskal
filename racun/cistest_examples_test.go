@@ -1,7 +1,6 @@
 package racun
 
 import (
-	"strings"
 	"testing"
 	"time"
 
@@ -17,7 +16,7 @@ import (
 func TestCISTestExamples(t *testing.T) {
 	for i, name := range examples(t) {
 		t.Run(name, func(t *testing.T) {
-			cassette := "example-" + strings.TrimSuffix(name, ".json")
+			cassette := "example-" + name
 			fiscalizeCassette(t, cassette, true, func(t *testing.T, cert *Certificate, sentAt time.Time, messageID string) *InvoiceRequest {
 				inv := loadExample(t, name).Extract().(*bill.Invoice)
 				now := sentAt.In(zagreb)

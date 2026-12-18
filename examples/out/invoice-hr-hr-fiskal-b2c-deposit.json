@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "c490643722961b35cdc9fade1f8dcdacd9beb89512052240c9dab42e209396d0"
+			"val": "15a72444d0b788be3fd89c2f9e8ee782c5f343a1ecd9241df6f0cdcfca9019f5"
 		}
 	},
 	"doc": {
@@ -20,9 +20,6 @@
 		"issue_date": "2026-11-06",
 		"issue_time": "18:42:10",
 		"currency": "EUR",
-		"tax": {
-			"prices_include": "VAT"
-		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
 			"tax_id": {
@@ -57,9 +54,9 @@
 				"quantity": "6",
 				"item": {
 					"name": "Pivo 0,5 l limenka",
-					"price": "1.29"
+					"price": "1.04"
 				},
-				"sum": "7.74",
+				"sum": "6.24",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -71,16 +68,16 @@
 						}
 					}
 				],
-				"total": "7.74"
+				"total": "6.24"
 			},
 			{
 				"i": 2,
 				"quantity": "2",
 				"item": {
 					"name": "Mineralna voda 1,5 l",
-					"price": "0.89"
+					"price": "0.72"
 				},
-				"sum": "1.78",
+				"sum": "1.44",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -92,7 +89,7 @@
 						}
 					}
 				],
-				"total": "1.78"
+				"total": "1.44"
 			}
 		],
 		"charges": [
@@ -108,15 +105,14 @@
 					"key": "card",
 					"description": "Kartica",
 					"percent": "100%",
-					"amount": "10.32"
+					"amount": "10.40"
 				}
 			]
 		},
 		"totals": {
-			"sum": "9.52",
+			"sum": "7.68",
 			"charge": "0.80",
-			"tax_included": "1.90",
-			"total": "8.42",
+			"total": "8.48",
 			"taxes": {
 				"categories": [
 					{
@@ -127,20 +123,20 @@
 								"ext": {
 									"untdid-tax-category": "S"
 								},
-								"base": "7.62",
+								"base": "7.68",
 								"percent": "25.0%",
-								"amount": "1.90"
+								"amount": "1.92"
 							}
 						],
-						"amount": "1.90"
+						"amount": "1.92"
 					}
 				],
-				"sum": "1.90"
+				"sum": "1.92"
 			},
-			"tax": "1.90",
-			"total_with_tax": "10.32",
-			"payable": "10.32",
-			"advance": "10.32",
+			"tax": "1.92",
+			"total_with_tax": "10.40",
+			"payable": "10.40",
+			"advance": "10.40",
 			"due": "0.00"
 		}
 	}

@@ -1,30 +1,35 @@
 <RacunZahtjev xmlns="http://www.apis-it.hr/fin/2012/types/f73" Id="RacunZahtjev">
 	<Zaglavlje>
 		<IdPoruke>00000000-0000-4000-8000-000000000000</IdPoruke>
-		<DatumVrijeme>06.11.2026T14:05:00</DatumVrijeme>
+		<DatumVrijeme>06.11.2026T18:42:10</DatumVrijeme>
 	</Zaglavlje>
 	<Racun>
 		<Oib>80432461483</Oib>
 		<USustPdv>true</USustPdv>
-		<DatVrijeme>06.11.2026T14:05:00</DatVrijeme>
+		<DatVrijeme>06.11.2026T18:42:10</DatVrijeme>
 		<OznSlijed>P</OznSlijed>
 		<BrRac>
-			<BrOznRac>1002</BrOznRac>
+			<BrOznRac>2210</BrOznRac>
 			<OznPosPr>SHOP1</OznPosPr>
 			<OznNapUr>1</OznNapUr>
 		</BrRac>
 		<Pdv>
 			<Porez>
 				<Stopa>25.00</Stopa>
-				<Osnovica>10.00</Osnovica>
-				<Iznos>2.50</Iznos>
+				<Osnovica>7.68</Osnovica>
+				<Iznos>1.92</Iznos>
 			</Porez>
 		</Pdv>
-		<IznosOslobPdv>20.00</IznosOslobPdv>
-		<IznosUkupno>32.50</IznosUkupno>
-		<NacinPlac>O</NacinPlac>
+		<Naknade>
+			<Naknada>
+				<NazivN>Povratna naknada</NazivN>
+				<IznosN>0.80</IznosN>
+			</Naknada>
+		</Naknade>
+		<IznosUkupno>10.40</IznosUkupno>
+		<NacinPlac>K</NacinPlac>
 		<OibOper>80432461483</OibOper>
-		<ZastKod>b7cf5b9e9459d47f7ffe1f71110146f2</ZastKod>
+		<ZastKod>9202cb508bed3dc49bfd955fb4f81c63</ZastKod>
 		<NakDost>false</NakDost>
 	</Racun>
 </RacunZahtjev>

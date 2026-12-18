@@ -1,6 +1,10 @@
 # A pizzeria receipt after a real receipt of 2022 (in kuna; the amounts are
 # kept as euros). Soft drinks and mineral water pay PP too; natural water
 # and 100 % juices without added sugar do not.
+# This example shows prices that include VAT, for a till that only holds
+# menu prices. Prices without VAT, as in the other examples, are the
+# recommended way: GOBL then needs not take VAT out of prices rounded to the
+# cent, which can change the amounts by a cent.
 # The menu prices include VAT and, on drinks, the consumption tax (PP),
 # which share one base, the price without VAT. PP is a charge on the whole
 # invoice, so a drink's price includes VAT only: menu price x 1.25 / 1.28.

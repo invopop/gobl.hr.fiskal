@@ -105,9 +105,11 @@ func newAddon() *tax.AddonDef {
 				percent and the drinks' amount without VAT as its base; GOBL
 				works out its amount. PP is not part of the VAT base, and has the
 				same base as VAT, so a menu price that includes both is the net
-				price x (1 + VAT + PP). With prices_include VAT, a drink's price
-				must include VAT only: for a menu price, menu price x (1 + VAT) /
-				(1 + VAT + PP), such as 30.00 x 1.25 / 1.28. The rules refuse PP
+				price x (1 + VAT + PP). Prices without VAT are the recommended
+				way: a drink's price is then menu price / (1 + VAT + PP), such
+				as 30.00 / 1.28. With prices_include VAT, a drink's price must
+				include VAT only: menu price x (1 + VAT) / (1 + VAT + PP), such
+				as 30.00 x 1.25 / 1.28. The rules refuse PP
 				as a tax of a line, discount or charge, and allow one PP charge
 				for each rate.
 

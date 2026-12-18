@@ -1,0 +1,145 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "aa8307df2c32b88894fff622e8e895ff887d02bcfb47cbb391dcf1626fb60ad6"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/bill/invoice",
+		"$regime": "HR",
+		"$addons": [
+			"hr-fiskal-b2c-v1"
+		],
+		"uuid": "019a5a3e-6c1e-7d4a-9b8e-2f4c6a8d0e15",
+		"type": "standard",
+		"series": "SHOP1",
+		"code": "1004",
+		"issue_date": "2026-11-06",
+		"issue_time": "14:05:00",
+		"currency": "EUR",
+		"supplier": {
+			"name": "Invopop d.o.o.",
+			"tax_id": {
+				"country": "HR",
+				"code": "80432461483"
+			},
+			"people": [
+				{
+					"key": "operator",
+					"name": {
+						"given": "Ivan",
+						"surname": "Horvat"
+					},
+					"identities": [
+						{
+							"type": "OIB",
+							"code": "80432461483"
+						}
+					]
+				}
+			],
+			"ext": {
+				"hr-fiskal-device": "1",
+				"hr-fiskal-premises": "SHOP1",
+				"hr-fiskal-sequence-scope": "P",
+				"hr-fiskal-vat-status": "registered"
+			}
+		},
+		"lines": [
+			{
+				"i": 1,
+				"quantity": "1",
+				"item": {
+					"name": "Punjač",
+					"price": "10.00"
+				},
+				"sum": "10.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "general",
+						"percent": "25.0%",
+						"ext": {
+							"untdid-tax-category": "S"
+						}
+					}
+				],
+				"total": "10.00"
+			},
+			{
+				"i": 2,
+				"quantity": "1",
+				"item": {
+					"name": "Tečaj prve pomoći",
+					"price": "20.00"
+				},
+				"sum": "20.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "exempt",
+						"ext": {
+							"untdid-tax-category": "E"
+						}
+					}
+				],
+				"total": "20.00"
+			}
+		],
+		"payment": {
+			"advances": [
+				{
+					"key": "card",
+					"description": "Kartica",
+					"amount": "25.00"
+				},
+				{
+					"key": "cash",
+					"description": "Gotovina",
+					"amount": "7.50"
+				}
+			]
+		},
+		"totals": {
+			"sum": "30.00",
+			"total": "30.00",
+			"taxes": {
+				"categories": [
+					{
+						"code": "VAT",
+						"rates": [
+							{
+								"key": "standard",
+								"ext": {
+									"untdid-tax-category": "S"
+								},
+								"base": "10.00",
+								"percent": "25.0%",
+								"amount": "2.50"
+							},
+							{
+								"key": "exempt",
+								"ext": {
+									"untdid-tax-category": "E"
+								},
+								"base": "20.00",
+								"amount": "0.00"
+							}
+						],
+						"amount": "2.50"
+					}
+				],
+				"sum": "2.50"
+			},
+			"tax": "2.50",
+			"total_with_tax": "32.50",
+			"payable": "32.50",
+			"advance": "32.50",
+			"due": "0.00"
+		}
+	}
+}

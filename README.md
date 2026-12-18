@@ -165,13 +165,26 @@ no code is rejected, as the invoice would be reported as a sale to a private
 person. `racun` leaves the OIB out for a payment by bank transfer, which CIS
 refuses (error 181).
 
+## Prices
+
+Send prices without VAT: this is the recommended way. GOBL then works out
+the VAT bases and amounts from the prices that the integrator's system
+holds. `prices_include: VAT` also works, for a till that holds only menu
+prices. But GOBL must then take VAT out of prices rounded to the cent, and
+a base or a VAT amount can differ by a cent from the integrator's own
+figures. The examples use prices without VAT, except `pp-pizzeria`.
+
 ## Issue date and time
 
-The invoice must have its `issue_date` and `issue_time`, in Croatian time.
-CIS receives both (`DatVrijeme`), and the issue time goes into the ZKI. The
-addon does not fill in a missing time with the current time. A normalizer
-runs on every calculation, so it would use the time when a draft was first
-calculated, not the time when the invoice was issued.
+The invoice must have its `issue_date` and `issue_time`, always in Croatian
+local time (Europe/Zagreb), whatever the time zone of the integrator's
+system. CIS receives them as one value (`DatVrijeme`), and the issue time
+goes into the ZKI. A time in another zone could look to CIS like a time in
+the future, which it refuses (restrictive check 177); CIS also refuses an
+issue date more than 30 days old (check 176). The addon does not fill in a
+missing time with the current time. A normalizer runs on every calculation,
+so it would use the time when a draft was first calculated, not the time
+when the invoice was issued.
 
 ## Payment method
 
@@ -239,11 +252,11 @@ for VAT pays PP too: CIS gets its total and its `Pnp`, with no VAT breakdown.
 A menu price includes VAT and PP: menu price = net price × (1 + VAT + PP).
 The line of a drink must not include PP, so the integrator takes it out:
 
-- With `prices_include: VAT`, the price is menu price × (1 + VAT) /
+- With prices without VAT, the recommended way, the price is menu price /
   (1 + VAT + PP). For a 4.00 drink at 25 % VAT and 3 % PP, that is
-  4.00 × 1.25 / 1.28 = 3.90625.
-- With prices without VAT, the price is menu price / (1 + VAT + PP):
   4.00 / 1.28 = 3.125.
+- With `prices_include: VAT`, the price is menu price × (1 + VAT) /
+  (1 + VAT + PP): 4.00 × 1.25 / 1.28 = 3.90625.
 
 Give the price with all its decimals: at 25 % VAT and 3 % PP, the division
 by 1.28 always ends. The base of the charge is the drinks' amount without
@@ -252,7 +265,8 @@ as CIS receives it with two decimals. For two drinks at 4.00, the base is
 6.25, PP is 0.19 and VAT is 1.56, and the total is the menu's 8.00.
 
 The examples `pp-bar`, `pp-pizzeria` and `pp-restaurant` come from real
-receipts, and `pp-net-prices` uses prices without VAT.
+receipts. `pp-pizzeria` uses `prices_include: VAT`; the other two use
+prices without VAT.
 
 The rules:
 
@@ -276,10 +290,10 @@ supported, so such a charge must not have the key `tax`.
 ## Invoice fiscalization request
 
 `racun` sends CIS an invoice request, `RacunZahtjev`, with the schema's
-Croatian element names. This is the request built from
-`racun/testdata/examples/cash-prices-include-vat.json`, before it is signed,
-with the meaning of each element. `racun/invoice.go` gives the Go name of
-each field.
+Croatian element names. This is the request built from the main example,
+`examples/invoice-hr-hr-fiskal-b2c.yaml`, before it is signed
+(`racun/testdata/out/b2c.xml`), with the meaning of each element.
+`racun/invoice.go` gives the Go name of each field.
 
 ```xml
 <!-- RacunZahtjev: invoice request. Sign adds an XML-DSig <Signature> that
@@ -317,14 +331,14 @@ each field.
 			<Porez>
 				<!-- Stopa: rate, in percent ("general" in GOBL) -->
 				<Stopa>25.00</Stopa>
-				<!-- Osnovica: taxable base. The prices include VAT, so
-				     2 × 2.50 = 5.00 is 4.00 base and 1.00 VAT. -->
+				<!-- Osnovica: taxable base, the amount without VAT:
+				     2 × 2.00 = 4.00, with 1.00 VAT. -->
 				<Osnovica>4.00</Osnovica>
 				<!-- Iznos: VAT amount -->
 				<Iznos>1.00</Iznos>
 			</Porez>
 			<Porez>
-				<!-- "reduced" in GOBL: 5.65 is 5.00 base and 0.65 VAT -->
+				<!-- "reduced" in GOBL: 5.00 base and 0.65 VAT -->
 				<Stopa>13.00</Stopa>
 				<Osnovica>5.00</Osnovica>
 				<Iznos>0.65</Iznos>
@@ -382,8 +396,9 @@ go test ./...
 
 `examples/` holds GOBL invoices with the `hr-fiskal-b2c-v1` addon, with their
 expected JSON envelopes under `examples/out/`. They are verified via GOBL's
-shared `pkg/examples` helpers. Regenerate the golden output after
-intentional changes with:
+shared `pkg/examples` helpers, and the `racun` tests convert and fiscalize
+the same envelopes. Regenerate the golden output after intentional changes
+with:
 
 ```sh
 go test . -run TestExamples -update
@@ -391,9 +406,12 @@ go test . -run TestExamples -update
 
 ### Invoice fiscalization (`racun`)
 
-The tests convert the examples in `racun/testdata/examples` and compare them
-with `racun/testdata/out` (`-update` writes them again; the ZKI uses the
-fixed test key `racun/testdata/test-key.pem`).
+The tests convert the addon's examples, the envelopes in `examples/out/`,
+and compare them with `racun/testdata/out`, one file for each example, such
+as `b2c-pp-bar.xml` (`-update` writes them again; the ZKI uses the fixed
+test key `racun/testdata/test-key.pem`). So a change to an example shows in
+the request CIS receives, and an example needs a cassette (below) before the
+tests pass. Other cases start from an example and change it in the test.
 
 Every call to CIS is replayed from a cassette in `racun/testdata/cistest/`:
 CIS test's real, signed answer (`<name>-answer.xml`) and what the replay
