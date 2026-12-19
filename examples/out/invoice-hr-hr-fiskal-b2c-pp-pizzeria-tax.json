@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "00de1a918c54da8e5ae6659304096bdb36be6833b22a6223e3886fe1efb4a2e8"
+			"val": "cd7ee61fb151ebf37bb2a2185e70fab957bd2a31dd202f2b6f16c802fe0857e4"
 		}
 	},
 	"doc": {
@@ -21,7 +21,10 @@
 		"issue_time": "21:36:04",
 		"currency": "EUR",
 		"tax": {
-			"prices_include": "VAT"
+			"prices_include": [
+				"VAT",
+				"PP"
+			]
 		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
@@ -56,10 +59,10 @@
 				"i": 1,
 				"quantity": "1",
 				"item": {
-					"name": "Točeno pivo 0,30 l",
-					"price": "16.6015625"
+					"name": "Točeno pivo 0.30",
+					"price": "17.00"
 				},
-				"sum": "16.6015625",
+				"sum": "17.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -75,16 +78,16 @@
 						"percent": "3%"
 					}
 				],
-				"total": "16.6015625"
+				"total": "17.00"
 			},
 			{
 				"i": 2,
 				"quantity": "2",
 				"item": {
-					"name": "Točeno pivo 0,50 l",
-					"price": "19.53125"
+					"name": "Točeno pivo 0.50",
+					"price": "20.00"
 				},
-				"sum": "39.06250",
+				"sum": "40.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -100,16 +103,16 @@
 						"percent": "3%"
 					}
 				],
-				"total": "39.06250"
+				"total": "40.00"
 			},
 			{
 				"i": 3,
 				"quantity": "1",
 				"item": {
 					"name": "Cedevita",
-					"price": "14.6484375"
+					"price": "15.00"
 				},
-				"sum": "14.6484375",
+				"sum": "15.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -125,16 +128,16 @@
 						"percent": "3%"
 					}
 				],
-				"total": "14.6484375"
+				"total": "15.00"
 			},
 			{
 				"i": 4,
 				"quantity": "1",
 				"item": {
-					"name": "Mineralna voda 0,25 l",
-					"price": "12.6953125"
+					"name": "Mineralna 0.25",
+					"price": "13.00"
 				},
-				"sum": "12.6953125",
+				"sum": "13.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -150,13 +153,13 @@
 						"percent": "3%"
 					}
 				],
-				"total": "12.6953125"
+				"total": "13.00"
 			},
 			{
 				"i": 5,
 				"quantity": "1",
 				"item": {
-					"name": "Pizza miješana, velika",
+					"name": "Pizza MIJEŠANA-Velik",
 					"price": "57.00"
 				},
 				"sum": "57.00",
@@ -177,7 +180,7 @@
 				"i": 6,
 				"quantity": "1",
 				"item": {
-					"name": "Pizza mare, velika",
+					"name": "Pizza MARE - velika",
 					"price": "60.00"
 				},
 				"sum": "60.00",
@@ -198,7 +201,7 @@
 				"i": 7,
 				"quantity": "1",
 				"item": {
-					"name": "Pizza kuće, velika",
+					"name": "Pizza ALFA - velika",
 					"price": "60.00"
 				},
 				"sum": "60.00",
@@ -227,8 +230,8 @@
 			]
 		},
 		"totals": {
-			"sum": "260.01",
-			"tax_included": "36.96",
+			"sum": "262.00",
+			"tax_included": "38.96",
 			"total": "223.04",
 			"taxes": {
 				"categories": [

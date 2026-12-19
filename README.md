@@ -221,14 +221,17 @@ two give CIS the same request.
 with the municipality's rate as its `percent` (the `hr` regime gives PP no
 rates). GOBL works out the base of PP from the lines that carry it, so food
 on the same invoice stays out of it, and the invoice shows which lines
-carry PP:
+carry PP. With `prices_include: [VAT, PP]`, each line keeps its menu
+price, as on the receipt:
 
 ```yaml
+tax:
+  prices_include: [VAT, PP]
 lines:
   - quantity: 2
     item:
       name: "Pelinkovac 0,03 l"
-      price: "3.90625"
+      price: "4.00"
     taxes:
       - cat: VAT
         rate: general
@@ -268,8 +271,13 @@ the GOBL total holds PP, so the two agree. An issuer not registered for VAT
 pays PP too: CIS gets its total and its `Pnp`, with no VAT breakdown.
 
 A menu price includes VAT and PP: menu price = net price × (1 + VAT + PP).
-In both forms, the line of a drink must not include PP, as
-`prices_include` names VAT only. The integrator takes PP out:
+In the tax form, `prices_include: [VAT, PP]` says so: a line's price
+includes the listed taxes that the line has, so GOBL divides a drink by
+1.28 and food by 1.13. For two drinks at 4.00, the base is 6.25, PP is 0.19
+and VAT is 1.56, and the total is the menu's 8.00.
+
+In the charge form, PP is not a tax of the line, so the line's price must
+not include it. The integrator takes PP out:
 
 - With `prices_include: VAT`, the price is menu price × (1 + VAT) /
   (1 + VAT + PP). For a 4.00 drink at 25 % VAT and 3 % PP, that is
@@ -278,14 +286,14 @@ In both forms, the line of a drink must not include PP, as
   4.00 / 1.28 = 3.125.
 
 Give the price with all its decimals: at 25 % VAT and 3 % PP, the division
-by 1.28 always ends. For two drinks at 4.00, the base is 6.25, PP is 0.19
-and VAT is 1.56, and the total is the menu's 8.00. For a charge, the base
-is the sum of quantity × menu price / (1 + VAT + PP), rounded to the cent,
-as CIS receives it with two decimals.
+by 1.28 always ends. The base of the charge is the sum of quantity × menu
+price / (1 + VAT + PP), rounded to the cent, as CIS receives it with two
+decimals.
 
 The examples `pp-bar`, `pp-pizzeria` and `pp-restaurant` come from real
 receipts, with PP as a charge; `pp-pizzeria-tax` is the pizzeria receipt
-with PP as a tax. `pp-net-prices` uses prices without VAT.
+with PP as a tax and its menu prices. `pp-net-prices` uses prices without
+VAT.
 
 The rules:
 

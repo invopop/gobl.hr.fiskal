@@ -270,7 +270,7 @@ func TestAddonExtensions(t *testing.T) {
 func TestSmallTaxpayer(t *testing.T) {
 	inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
 	notRegistered(inv)
-	inv.Tax.PricesInclude = ""
+	inv.Tax.PricesInclude = nil
 	for _, l := range inv.Lines {
 		l.Taxes = tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyExempt}}
 	}
@@ -291,7 +291,7 @@ func TestSmallTaxpayerSendsOnlyTheTotal(t *testing.T) {
 		t.Run(key.String(), func(t *testing.T) {
 			inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
 			notRegistered(inv)
-			inv.Tax.PricesInclude = ""
+			inv.Tax.PricesInclude = nil
 			for _, l := range inv.Lines {
 				l.Taxes = tax.Set{{Category: tax.CategoryVAT, Key: key}}
 			}
@@ -341,7 +341,7 @@ func ppCharge(base string, percent num.Percentage) *bill.Charge {
 // receipt: 2 × 4.00 on the menu, which includes VAT and a 3 % PP, so a net
 // price of 4.00 / 1.28, and PP as a charge on their net amount.
 func drinksWithPPCharge(inv *bill.Invoice, vat *tax.Combo) {
-	inv.Tax.PricesInclude = ""
+	inv.Tax.PricesInclude = nil
 	inv.Lines = []*bill.Line{{
 		Quantity: num.MakeAmount(2, 0),
 		Item:     &org.Item{Name: "Pelinkovac 0,03 l", Price: num.NewAmount(3125, 3)},
@@ -445,7 +445,7 @@ func TestFees(t *testing.T) {
 	t.Run("not registered for VAT", func(t *testing.T) {
 		inv := loadExample(t, "cash-prices-include-vat.json").Extract().(*bill.Invoice)
 		notRegistered(inv)
-		inv.Tax.PricesInclude = ""
+		inv.Tax.PricesInclude = nil
 		for _, l := range inv.Lines {
 			l.Taxes = tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyExempt}}
 		}

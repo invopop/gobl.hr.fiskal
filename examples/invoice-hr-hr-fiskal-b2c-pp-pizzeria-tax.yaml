@@ -2,11 +2,12 @@
 # the consumption tax (PP) as a tax on each drink line, not as a charge.
 # Soft drinks and mineral water pay PP too; natural water and 100 % juices
 # without added sugar do not.
-# The menu prices include VAT and, on drinks, PP, which share one base, the
-# price without VAT. prices_include names VAT only, so a drink's price
-# includes VAT only: menu price x 1.25 / 1.28. GOBL works out the base of
-# PP from the drink lines, (17.00 + 2 x 20.00 + 15.00 + 13.00) / 1.28 =
-# 66.40625, and CIS receives it rounded: 66.41, as in the charge form.
+# The prices are the menu prices, as the receipt prints them: they include
+# VAT and, on drinks, PP, so prices_include lists both. Both taxes have the
+# same base, the price without VAT, so GOBL takes them out together: the
+# base of a 17.00 beer is 17.00 / 1.28. The base of PP is the drinks'
+# (17.00 + 2 x 20.00 + 15.00 + 13.00) / 1.28 = 66.40625, which CIS receives
+# rounded to 66.41, as in the charge form.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -17,7 +18,7 @@ issue_date: "2026-11-06"
 issue_time: "21:36:04"
 currency: "EUR"
 tax:
-  prices_include: VAT
+  prices_include: [VAT, PP]
 
 supplier:
   name: "Invopop d.o.o."
@@ -38,22 +39,21 @@ supplier:
           code: "80432461483"
 
 lines:
-  # Draught beer
+  # Točeno pivo: draught beer
   - quantity: 1
     item:
-      name: "Točeno pivo 0,30 l"
-      price: "16.6015625" # 17.00 x 1.25 / 1.28
+      name: "Točeno pivo 0.30"
+      price: "17.00"
     taxes:
       - cat: VAT
         rate: general
       - cat: PP
         percent: "3%"
 
-  # Draught beer
   - quantity: 2
     item:
-      name: "Točeno pivo 0,50 l"
-      price: "19.53125" # 20.00 x 1.25 / 1.28
+      name: "Točeno pivo 0.50"
+      price: "20.00"
     taxes:
       - cat: VAT
         rate: general
@@ -64,46 +64,46 @@ lines:
   - quantity: 1
     item:
       name: "Cedevita"
-      price: "14.6484375" # 15.00 x 1.25 / 1.28
+      price: "15.00"
     taxes:
       - cat: VAT
         rate: general
       - cat: PP
         percent: "3%"
 
-  # Mineral water
+  # Mineralna: mineral water
   - quantity: 1
     item:
-      name: "Mineralna voda 0,25 l"
-      price: "12.6953125" # 13.00 x 1.25 / 1.28
+      name: "Mineralna 0.25"
+      price: "13.00"
     taxes:
       - cat: VAT
         rate: general
       - cat: PP
         percent: "3%"
 
-  # Mixed pizza, large
+  # Pizza miješana, velika: mixed pizza, large
   - quantity: 1
     item:
-      name: "Pizza miješana, velika"
+      name: "Pizza MIJEŠANA-Velik"
       price: "57.00"
     taxes:
       - cat: VAT
         rate: reduced
 
-  # Seafood pizza, large
+  # Pizza mare: seafood pizza
   - quantity: 1
     item:
-      name: "Pizza mare, velika"
+      name: "Pizza MARE - velika"
       price: "60.00"
     taxes:
       - cat: VAT
         rate: reduced
 
-  # House pizza, large
+  # Pizza ALFA: the house pizza
   - quantity: 1
     item:
-      name: "Pizza kuće, velika"
+      name: "Pizza ALFA - velika"
       price: "60.00"
     taxes:
       - cat: VAT
