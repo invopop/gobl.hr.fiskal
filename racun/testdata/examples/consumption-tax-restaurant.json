@@ -161,7 +161,8 @@
 		}
 	},
 	"tax": {
-		"prices_include": "VAT"
+		"prices_include": "VAT",
+		"rounding": "precise"
 	},
 	"type": "standard",
 	"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a12"

@@ -1,0 +1,164 @@
+{
+	"$addons": [
+		"hr-fiskal-b2c-v1"
+	],
+	"$regime": "HR",
+	"$schema": "https://gobl.org/draft-0/bill/invoice",
+	"code": "5450",
+	"currency": "EUR",
+	"issue_date": "2026-11-06",
+	"issue_time": "21:36:04",
+	"lines": [
+		{
+			"item": {
+				"name": "Točeno pivo 0.30",
+				"price": "17.00"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "Točeno pivo 0.50",
+				"price": "20.00"
+			},
+			"quantity": 2,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "Cedevita",
+				"price": "15.00"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "Mineralna 0.25",
+				"price": "13.00"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "Pizza MIJEŠANA-Velik",
+				"price": "57.00"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "reduced"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "Pizza MARE - velika",
+				"price": "60.00"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "reduced"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "Pizza ALFA - velika",
+				"price": "60.00"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "reduced"
+				}
+			]
+		}
+	],
+	"payment": {
+		"advances": [
+			{
+				"description": "Gotovina",
+				"key": "cash",
+				"percent": "100%"
+			}
+		]
+	},
+	"supplier": {
+		"ext": {
+			"hr-fiskal-device": "1",
+			"hr-fiskal-premises": "SHOP1",
+			"hr-fiskal-vat-status": "registered"
+		},
+		"name": "Invopop d.o.o.",
+		"people": [
+			{
+				"identities": [
+					{
+						"code": "80432461483",
+						"type": "OIB"
+					}
+				],
+				"key": "operator",
+				"name": {
+					"given": "Ivan",
+					"surname": "Horvat"
+				}
+			}
+		],
+		"tax_id": {
+			"code": "80432461483",
+			"country": "HR"
+		}
+	},
+	"tax": {
+		"prices_include": [
+			"VAT",
+			"PP"
+		]
+	},
+	"type": "standard",
+	"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a17"
+}

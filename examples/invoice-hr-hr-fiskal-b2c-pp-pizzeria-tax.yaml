@@ -1,0 +1,116 @@
+# The pizzeria receipt of invoice-hr-hr-fiskal-b2c-pp-pizzeria.yaml, with
+# the consumption tax (PP) as a tax on each drink line, not as a charge.
+# Soft drinks and mineral water pay PP too; natural water and 100 % juices
+# without added sugar do not.
+# The prices are the menu prices, as the receipt prints them: they include
+# VAT and, on drinks, PP, so prices_include lists both. Both taxes have the
+# same base, the price without VAT, so GOBL takes them out together: the
+# base of a 17.00 beer is 17.00 / 1.28. The base of PP is the drinks'
+# (17.00 + 2 x 20.00 + 15.00 + 13.00) / 1.28 = 66.40625, which CIS receives
+# rounded to 66.41, as in the charge form.
+$schema: "https://gobl.org/draft-0/bill/invoice"
+$regime: "HR"
+$addons: ["hr-fiskal-b2c-v1"]
+uuid: "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a17"
+type: standard
+code: "5450"
+issue_date: "2026-11-06"
+issue_time: "21:36:04"
+currency: "EUR"
+tax:
+  prices_include: [VAT, PP]
+
+supplier:
+  name: "Invopop d.o.o."
+  tax_id:
+    country: "HR"
+    code: "80432461483"
+  ext:
+    hr-fiskal-vat-status: "registered"
+    hr-fiskal-premises: "SHOP1"
+    hr-fiskal-device: "1"
+  people:
+    - key: operator
+      name:
+        given: "Ivan"
+        surname: "Horvat"
+      identities:
+        - type: OIB
+          code: "80432461483"
+
+lines:
+  # Točeno pivo: draught beer
+  - quantity: 1
+    item:
+      name: "Točeno pivo 0.30"
+      price: "17.00"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+  - quantity: 2
+    item:
+      name: "Točeno pivo 0.50"
+      price: "20.00"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+  # Cedevita, a vitamin soft drink
+  - quantity: 1
+    item:
+      name: "Cedevita"
+      price: "15.00"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+  # Mineralna: mineral water
+  - quantity: 1
+    item:
+      name: "Mineralna 0.25"
+      price: "13.00"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+  # Pizza miješana, velika: mixed pizza, large
+  - quantity: 1
+    item:
+      name: "Pizza MIJEŠANA-Velik"
+      price: "57.00"
+    taxes:
+      - cat: VAT
+        rate: reduced
+
+  # Pizza mare: seafood pizza
+  - quantity: 1
+    item:
+      name: "Pizza MARE - velika"
+      price: "60.00"
+    taxes:
+      - cat: VAT
+        rate: reduced
+
+  # Pizza ALFA: the house pizza
+  - quantity: 1
+    item:
+      name: "Pizza ALFA - velika"
+      price: "60.00"
+    taxes:
+      - cat: VAT
+        rate: reduced
+
+payment:
+  advances:
+    - key: cash
+      description: "Gotovina"
+      percent: "100%"

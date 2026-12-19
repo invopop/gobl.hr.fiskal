@@ -150,8 +150,10 @@ var extensions = []*cbc.Definition{
 				drinks served in catering: the charge gives the municipality's
 				rate as its percent, from 0 to 3 %, and the amount without VAT of
 				the drinks as its base, and GOBL works out its amount. CIS
-				receives it as the consumption tax (Pnp). A charge without taxes
-				and without this extension is a fee (Naknade).
+				receives it as the consumption tax (Pnp). An invoice can carry PP
+				as a tax on its drink lines instead, with the hr regime's PP
+				category, but not in both forms. A charge without taxes and
+				without this extension is a fee (Naknade).
 			`),
 		},
 		Values: []*cbc.Definition{
