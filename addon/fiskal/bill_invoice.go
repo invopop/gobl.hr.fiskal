@@ -51,11 +51,29 @@ func normalizeInvoice(inv *bill.Invoice) {
 		return
 	}
 	inv.Code = normalizeCode(inv.Code)
+	normalizeRounding(inv)
 	if inv.Supplier != nil {
 		normalizeSupplier(inv.Supplier)
 		if inv.Series == cbc.CodeEmpty {
 			inv.Series = Series(inv.Supplier.Ext)
 		}
+	}
+}
+
+// normalizeRounding makes currency the default rounding rule. A Croatian
+// till rounds the tax of each rate to the cent and adds those amounts, so
+// the tax total on the receipt is their sum. The precise rule rounds the tax
+// total from the unrounded amounts, and it can differ by a cent: 38.96
+// against 36.96 + 1.99 on a pizzeria receipt.
+// An invoice that has unit prices with more decimals than the cent, such as
+// drink prices without PP when PP is a charge, should set the precise rule:
+// currency rounds each line to the cent and can lose a cent of the total.
+func normalizeRounding(inv *bill.Invoice) {
+	if inv.Tax == nil {
+		inv.Tax = new(bill.Tax)
+	}
+	if inv.Tax.Rounding == cbc.KeyEmpty {
+		inv.Tax.Rounding = tax.RoundingRuleCurrency
 	}
 }
 

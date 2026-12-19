@@ -17,6 +17,9 @@ issue_time: "20:27:53"
 currency: "EUR"
 tax:
   prices_include: VAT
+  # The drink prices have more decimals than the cent: the currency rule,
+  # the addon's default, would round each line and lose a cent.
+  rounding: precise
 
 supplier:
   name: "Invopop d.o.o."

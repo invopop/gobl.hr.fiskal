@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "7611dfe712f477b3d57fceae2ef3a98e9136de393d81fb2bbbb1ab4af393d36f"
+			"val": "ca4301ae626974287588f42768acdffb4997990d937b87801347aa7f4a9314cb"
 		}
 	},
 	"doc": {
@@ -21,7 +21,8 @@
 		"issue_time": "16:07:00",
 		"currency": "EUR",
 		"tax": {
-			"prices_include": "VAT"
+			"prices_include": "VAT",
+			"rounding": "currency"
 		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
@@ -59,7 +60,7 @@
 					"name": "Pelinkovac 0,03 l",
 					"price": "3.90625"
 				},
-				"sum": "7.81250",
+				"sum": "7.81",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -71,7 +72,7 @@
 						}
 					}
 				],
-				"total": "7.81250"
+				"total": "7.81"
 			}
 		],
 		"charges": [

@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "f50dc8e2122864ab3218b15c576f6c62c123413c0cc13fcec6006ccff0263133"
+			"val": "8b121bdbe853ecd41ad78aaa87e35b69b4daad7a2f959bee7e7e4787119b146a"
 		}
 	},
 	"doc": {
@@ -21,6 +21,7 @@
 		"issue_time": "13:58:10",
 		"currency": "EUR",
 		"tax": {
+			"rounding": "currency",
 			"notes": [
 				{
 					"cat": "VAT",

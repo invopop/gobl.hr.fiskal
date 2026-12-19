@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "c490643722961b35cdc9fade1f8dcdacd9beb89512052240c9dab42e209396d0"
+			"val": "fb7ff73315d24148651bfba6abf21f0877b1bfc7f53ef2c1616b379ae1b81b86"
 		}
 	},
 	"doc": {
@@ -21,7 +21,8 @@
 		"issue_time": "18:42:10",
 		"currency": "EUR",
 		"tax": {
-			"prices_include": "VAT"
+			"prices_include": "VAT",
+			"rounding": "currency"
 		},
 		"supplier": {
 			"name": "Invopop d.o.o.",

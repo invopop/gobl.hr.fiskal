@@ -290,6 +290,12 @@ by 1.28 always ends. The base of the charge is the sum of quantity × menu
 price / (1 + VAT + PP), rounded to the cent, as CIS receives it with two
 decimals.
 
+The addon makes `currency` the default rounding rule, as a till rounds
+the tax of each rate to the cent and adds those amounts. With prices that
+have more decimals than the cent, as in the charge form, set
+`rounding: precise`: `currency` rounds each line to the cent and can lose
+a cent of the total.
+
 The examples `pp-bar`, `pp-pizzeria` and `pp-restaurant` come from real
 receipts, with PP as a charge; `pp-pizzeria-tax` is the pizzeria receipt
 with PP as a tax and its menu prices. `pp-net-prices` uses prices without

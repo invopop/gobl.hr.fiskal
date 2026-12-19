@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "cd7ee61fb151ebf37bb2a2185e70fab957bd2a31dd202f2b6f16c802fe0857e4"
+			"val": "060ecdffc15ae0b7d2bbe1fb4041ec6ac2f99a103031b311166df3f3de6036bf"
 		}
 	},
 	"doc": {
@@ -24,7 +24,8 @@
 			"prices_include": [
 				"VAT",
 				"PP"
-			]
+			],
+			"rounding": "currency"
 		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
@@ -231,8 +232,8 @@
 		},
 		"totals": {
 			"sum": "262.00",
-			"tax_included": "38.96",
-			"total": "223.04",
+			"tax_included": "38.95",
+			"total": "223.05",
 			"taxes": {
 				"categories": [
 					{
@@ -271,9 +272,9 @@
 						"amount": "1.99"
 					}
 				],
-				"sum": "38.96"
+				"sum": "38.95"
 			},
-			"tax": "38.96",
+			"tax": "38.95",
 			"total_with_tax": "262.00",
 			"payable": "262.00",
 			"advance": "262.00",
