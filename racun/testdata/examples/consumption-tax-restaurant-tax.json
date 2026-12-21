@@ -4,15 +4,15 @@
 	],
 	"$regime": "HR",
 	"$schema": "https://gobl.org/draft-0/bill/invoice",
-	"code": "5450",
+	"code": "1878",
 	"currency": "EUR",
 	"issue_date": "2026-11-06",
-	"issue_time": "21:36:04",
+	"issue_time": "20:27:53",
 	"lines": [
 		{
 			"item": {
-				"name": "Točeno pivo 0.30",
-				"price": "17.00"
+				"name": "Somersby 0.33l",
+				"price": "4.20"
 			},
 			"quantity": 1,
 			"taxes": [
@@ -28,8 +28,64 @@
 		},
 		{
 			"item": {
-				"name": "Točeno pivo 0.50",
-				"price": "20.00"
+				"name": "Točeno pivo 0.5l",
+				"price": "4.60"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "BBQ BURGER",
+				"price": "12.90"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "reduced"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "pasteta",
+				"price": "6.10"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "reduced"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "kruh s lukom",
+				"price": "4.20"
+			},
+			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "reduced"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "postava stola",
+				"price": "0.50"
 			},
 			"quantity": 2,
 			"taxes": [
@@ -45,10 +101,23 @@
 		},
 		{
 			"item": {
-				"name": "Cedevita",
-				"price": "15.00"
+				"name": "Pizza tuna",
+				"price": "12.00"
 			},
 			"quantity": 1,
+			"taxes": [
+				{
+					"cat": "VAT",
+					"rate": "reduced"
+				}
+			]
+		},
+		{
+			"item": {
+				"name": "Bijelo vino 1l",
+				"price": "20.00"
+			},
+			"quantity": 0.4,
 			"taxes": [
 				{
 					"cat": "VAT",
@@ -57,62 +126,6 @@
 				{
 					"cat": "PP",
 					"percent": "3%"
-				}
-			]
-		},
-		{
-			"item": {
-				"name": "Mineralna 0.25",
-				"price": "13.00"
-			},
-			"quantity": 1,
-			"taxes": [
-				{
-					"cat": "VAT",
-					"rate": "general"
-				},
-				{
-					"cat": "PP",
-					"percent": "3%"
-				}
-			]
-		},
-		{
-			"item": {
-				"name": "Pizza MIJEŠANA-Velik",
-				"price": "57.00"
-			},
-			"quantity": 1,
-			"taxes": [
-				{
-					"cat": "VAT",
-					"rate": "reduced"
-				}
-			]
-		},
-		{
-			"item": {
-				"name": "Pizza MARE - velika",
-				"price": "60.00"
-			},
-			"quantity": 1,
-			"taxes": [
-				{
-					"cat": "VAT",
-					"rate": "reduced"
-				}
-			]
-		},
-		{
-			"item": {
-				"name": "Pizza ALFA - velika",
-				"price": "60.00"
-			},
-			"quantity": 1,
-			"taxes": [
-				{
-					"cat": "VAT",
-					"rate": "reduced"
 				}
 			]
 		}
@@ -160,5 +173,5 @@
 		]
 	},
 	"type": "standard",
-	"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a17"
+	"uuid": "019b3e9c-6d52-7a31-8e4f-1c2d3e4f5a6b"
 }

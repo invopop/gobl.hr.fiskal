@@ -655,15 +655,15 @@ func TestPrivateBuyerOIB(t *testing.T) {
 	assert.Empty(t, r.BuyerOIB)
 }
 
-// The pizzeria receipt with PP as a charge and with PP as a tax on its drink
-// lines: CIS receives the same consumption tax entries and total.
+// The restaurant receipt with PP as a charge and with PP as a tax on its
+// lines: CIS receives the same consumption tax entries, VAT and total.
 func TestConsumptionTaxFormsConvertAlike(t *testing.T) {
 	key := testKey(t)
-	asCharge, err := NewInvoice(loadExample(t, "consumption-tax-pizzeria.json"), key)
+	asCharge, err := NewInvoice(loadExample(t, "consumption-tax-restaurant.json"), key)
 	require.NoError(t, err)
-	asTax, err := NewInvoice(loadExample(t, "consumption-tax-pizzeria-tax.json"), key)
+	asTax, err := NewInvoice(loadExample(t, "consumption-tax-restaurant-tax.json"), key)
 	require.NoError(t, err)
-	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "66.41", Amount: "1.99"}}, asTax.ConsumptionTax)
+	assert.Equal(t, []*Tax{{Rate: "3.00", Base: "13.90", Amount: "0.42"}}, asTax.ConsumptionTax)
 	assert.Equal(t, asCharge.ConsumptionTax, asTax.ConsumptionTax)
 	assert.Equal(t, asCharge.VAT, asTax.VAT)
 	assert.Equal(t, asCharge.Total, asTax.Total)

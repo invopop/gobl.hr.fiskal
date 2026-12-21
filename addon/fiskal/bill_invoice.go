@@ -66,7 +66,7 @@ func normalizeInvoice(inv *bill.Invoice) {
 // total from the unrounded amounts, and it can differ by a cent: 38.96
 // against 36.96 + 1.99 on a pizzeria receipt.
 // An invoice that has unit prices with more decimals than the cent, such as
-// drink prices without PP when PP is a charge, should set the precise rule:
+// drink prices without PP when PP is a charge, may need the precise rule:
 // currency rounds each line to the cent and can lose a cent of the total.
 func normalizeRounding(inv *bill.Invoice) {
 	if inv.Tax == nil {

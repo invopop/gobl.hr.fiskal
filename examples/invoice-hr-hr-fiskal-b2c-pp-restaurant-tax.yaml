@@ -1,0 +1,126 @@
+# A restaurant receipt of July 2025, with the consumption tax (PP) as a tax
+# on each line that pays it. The lines are the receipt's: its names,
+# quantities and menu prices. The prices include VAT and, on drinks, PP, so
+# prices_include lists both, and GOBL takes them out together: a 4.20 cider
+# has a base of 4.20 / 1.28.
+# As on the receipt, the cover charge (postava stola) pays PP too. The
+# receipt shows PDV 25 % 3.48 and PNP (PP) 0.42 on 13.90, PDV 13 % 4.05 on
+# 31.15, and 53.00 in total; GOBL gives the same with the currency rounding
+# rule, the addon's default.
+# invoice-hr-hr-fiskal-b2c-pp-restaurant.yaml is the same receipt with PP as
+# a charge.
+$schema: "https://gobl.org/draft-0/bill/invoice"
+$regime: "HR"
+$addons: ["hr-fiskal-b2c-v1"]
+uuid: "019b3e9c-6d52-7a31-8e4f-1c2d3e4f5a6b"
+type: standard
+code: "1878"
+issue_date: "2026-11-06"
+issue_time: "20:27:53"
+currency: "EUR"
+tax:
+  prices_include: [VAT, PP]
+
+supplier:
+  name: "Invopop d.o.o."
+  tax_id:
+    country: "HR"
+    code: "80432461483"
+  ext:
+    hr-fiskal-vat-status: "registered"
+    hr-fiskal-premises: "SHOP1"
+    hr-fiskal-device: "1"
+  people:
+    - key: operator
+      name:
+        given: "Ivan"
+        surname: "Horvat"
+      identities:
+        - type: OIB
+          code: "80432461483"
+
+lines:
+  # Cider
+  - quantity: 1
+    item:
+      name: "Somersby 0.33l"
+      price: "4.20"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+  # Draught beer
+  - quantity: 1
+    item:
+      name: "Točeno pivo 0.5l"
+      price: "4.60"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+  - quantity: 1
+    item:
+      name: "BBQ BURGER"
+      price: "12.90"
+    taxes:
+      - cat: VAT
+        rate: reduced
+
+  # Pâté
+  - quantity: 1
+    item:
+      name: "pasteta"
+      price: "6.10"
+    taxes:
+      - cat: VAT
+        rate: reduced
+
+  # Garlic bread
+  - quantity: 1
+    item:
+      name: "kruh s lukom"
+      price: "4.20"
+    taxes:
+      - cat: VAT
+        rate: reduced
+
+  # Cover charge, per person
+  - quantity: 2
+    item:
+      name: "postava stola"
+      price: "0.50"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+  # Tuna pizza
+  - quantity: 1
+    item:
+      name: "Pizza tuna"
+      price: "12.00"
+    taxes:
+      - cat: VAT
+        rate: reduced
+
+  # White wine, by the litre
+  - quantity: 0.4
+    item:
+      name: "Bijelo vino 1l"
+      price: "20.00"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+payment:
+  advances:
+    - key: cash
+      description: "Gotovina"
+      percent: "100%"

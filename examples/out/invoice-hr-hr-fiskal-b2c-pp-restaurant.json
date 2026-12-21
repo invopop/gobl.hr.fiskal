@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "7fca2b32c56e1a73d142874e68f180d86b5b2f15a6ce95dbf86c69c246927b9d"
+			"val": "8f604402ff5eeb45718ad27033dae189c766a4b9be9359eba0b6b2df8a0ba33b"
 		}
 	},
 	"doc": {
@@ -22,7 +22,7 @@
 		"currency": "EUR",
 		"tax": {
 			"prices_include": "VAT",
-			"rounding": "precise"
+			"rounding": "currency"
 		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
@@ -57,10 +57,10 @@
 				"i": 1,
 				"quantity": "1",
 				"item": {
-					"name": "Somersby 0,33 l",
+					"name": "Somersby 0.33l",
 					"price": "4.1015625"
 				},
-				"sum": "4.1015625",
+				"sum": "4.10",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -72,16 +72,16 @@
 						}
 					}
 				],
-				"total": "4.1015625"
+				"total": "4.10"
 			},
 			{
 				"i": 2,
 				"quantity": "1",
 				"item": {
-					"name": "Točeno pivo 0,5 l",
+					"name": "Točeno pivo 0.5l",
 					"price": "4.4921875"
 				},
-				"sum": "4.4921875",
+				"sum": "4.49",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -93,13 +93,13 @@
 						}
 					}
 				],
-				"total": "4.4921875"
+				"total": "4.49"
 			},
 			{
 				"i": 3,
 				"quantity": "1",
 				"item": {
-					"name": "BBQ burger",
+					"name": "BBQ BURGER",
 					"price": "12.90"
 				},
 				"sum": "12.90",
@@ -120,7 +120,7 @@
 				"i": 4,
 				"quantity": "1",
 				"item": {
-					"name": "Pašteta",
+					"name": "pasteta",
 					"price": "6.10"
 				},
 				"sum": "6.10",
@@ -141,7 +141,7 @@
 				"i": 5,
 				"quantity": "1",
 				"item": {
-					"name": "Kruh s lukom",
+					"name": "kruh s lukom",
 					"price": "4.20"
 				},
 				"sum": "4.20",
@@ -162,10 +162,10 @@
 				"i": 6,
 				"quantity": "2",
 				"item": {
-					"name": "Postava stola",
-					"price": "0.50"
+					"name": "postava stola",
+					"price": "0.48828125"
 				},
-				"sum": "1.00",
+				"sum": "0.98",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -177,7 +177,7 @@
 						}
 					}
 				],
-				"total": "1.00"
+				"total": "0.98"
 			},
 			{
 				"i": 7,
@@ -204,10 +204,10 @@
 				"i": 8,
 				"quantity": "0.4",
 				"item": {
-					"name": "Bijelo vino 1 l",
+					"name": "Bijelo vino 1l",
 					"price": "19.53125"
 				},
-				"sum": "7.81250",
+				"sum": "7.81",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -219,16 +219,16 @@
 						}
 					}
 				],
-				"total": "7.81250"
+				"total": "7.81"
 			}
 		],
 		"charges": [
 			{
 				"i": 1,
 				"reason": "Porez na potrošnju",
-				"base": "13.13",
+				"base": "13.90",
 				"percent": "3%",
-				"amount": "0.39",
+				"amount": "0.42",
 				"ext": {
 					"hr-fiskal-tax-category": "PP"
 				}
@@ -245,8 +245,8 @@
 			]
 		},
 		"totals": {
-			"sum": "52.61",
-			"charge": "0.39",
+			"sum": "52.58",
+			"charge": "0.42",
 			"tax_included": "7.53",
 			"total": "45.47",
 			"taxes": {
@@ -259,7 +259,7 @@
 								"ext": {
 									"untdid-tax-category": "S"
 								},
-								"base": "13.93",
+								"base": "13.90",
 								"percent": "25.0%",
 								"amount": "3.48"
 							},

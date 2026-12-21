@@ -1,41 +1,41 @@
 <RacunZahtjev xmlns="http://www.apis-it.hr/fin/2012/types/f73" Id="RacunZahtjev">
 	<Zaglavlje>
 		<IdPoruke>00000000-0000-4000-8000-000000000000</IdPoruke>
-		<DatumVrijeme>06.11.2026T21:36:04</DatumVrijeme>
+		<DatumVrijeme>06.11.2026T20:27:53</DatumVrijeme>
 	</Zaglavlje>
 	<Racun>
 		<Oib>80432461483</Oib>
 		<USustPdv>true</USustPdv>
-		<DatVrijeme>06.11.2026T21:36:04</DatVrijeme>
+		<DatVrijeme>06.11.2026T20:27:53</DatVrijeme>
 		<OznSlijed>P</OznSlijed>
 		<BrRac>
-			<BrOznRac>5450</BrOznRac>
+			<BrOznRac>1878</BrOznRac>
 			<OznPosPr>SHOP1</OznPosPr>
 			<OznNapUr>1</OznNapUr>
 		</BrRac>
 		<Pdv>
 			<Porez>
 				<Stopa>25.00</Stopa>
-				<Osnovica>66.41</Osnovica>
-				<Iznos>16.60</Iznos>
+				<Osnovica>13.90</Osnovica>
+				<Iznos>3.48</Iznos>
 			</Porez>
 			<Porez>
 				<Stopa>13.00</Stopa>
-				<Osnovica>156.64</Osnovica>
-				<Iznos>20.36</Iznos>
+				<Osnovica>31.15</Osnovica>
+				<Iznos>4.05</Iznos>
 			</Porez>
 		</Pdv>
 		<Pnp>
 			<Porez>
 				<Stopa>3.00</Stopa>
-				<Osnovica>66.41</Osnovica>
-				<Iznos>1.99</Iznos>
+				<Osnovica>13.90</Osnovica>
+				<Iznos>0.42</Iznos>
 			</Porez>
 		</Pnp>
-		<IznosUkupno>262.00</IznosUkupno>
+		<IznosUkupno>53.00</IznosUkupno>
 		<NacinPlac>G</NacinPlac>
 		<OibOper>80432461483</OibOper>
-		<ZastKod>f83620d55adc626da0a78082208afdb6</ZastKod>
+		<ZastKod>fd873f9905ef37fe64e3d12ddb434f5b</ZastKod>
 		<NakDost>false</NakDost>
 	</Racun>
 </RacunZahtjev>
