@@ -60,14 +60,10 @@ func normalizeInvoice(inv *bill.Invoice) {
 	}
 }
 
-// normalizeRounding makes currency the default rounding rule. A Croatian
-// till rounds the tax of each rate to the cent and adds those amounts, so
-// the tax total on the receipt is their sum. The precise rule rounds the tax
-// total from the unrounded amounts, and it can differ by a cent: 38.96
-// against 36.96 + 1.99 on a pizzeria receipt.
-// An invoice that has unit prices with more decimals than the cent, such as
-// drink prices without PP when PP is a charge, may need the precise rule:
-// currency rounds each line to the cent and can lose a cent of the total.
+// normalizeRounding sets the currency rounding rule when the invoice has
+// none. A Croatian till rounds the tax of each rate to the cent and adds
+// those amounts, so the tax total on the receipt is their sum. Rule 46
+// refuses any other rule.
 func normalizeRounding(inv *bill.Invoice) {
 	if inv.Tax == nil {
 		inv.Tax = new(bill.Tax)
@@ -273,6 +269,18 @@ func billInvoiceRules() *rules.Set {
 		// right breakdown.
 		rules.Field("type",
 			rules.Assert("18", "invoice type must be standard: corrections are not supported yet", is.In(bill.InvoiceTypeStandard)),
+		),
+		// CIS receives each base and tax amount rounded to the cent, and checks
+		// that the total is their sum, within 0.01 (check v166). The precise
+		// rule rounds the total from the unrounded amounts, so with several
+		// rates it can differ by more: 53.01 against 53.00 on a restaurant
+		// receipt with two VAT rates and PP.
+		rules.Field("tax",
+			rules.Field("rounding",
+				rules.Assert("46", "invoice tax rounding must be currency: CIS checks the total against the sum of the amounts rounded to the cent (check v166)",
+					is.In(tax.RoundingRuleCurrency),
+				),
+			),
 		),
 		rules.Field("totals",
 			rules.Assert("19", "invoice total must not be negative: corrections are not supported yet",

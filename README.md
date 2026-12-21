@@ -249,8 +249,10 @@ includes the listed taxes that the line has, so GOBL divides a drink by
 1.28 and food by 1.13. For two drinks at 4.00, the base is 6.25, PP is 0.19
 and VAT is 1.56, and the total is the menu's 8.00.
 
-The addon makes `currency` the default rounding rule, as a till rounds
-the tax of each rate to the cent and adds those amounts.
+The addon sets the `currency` rounding rule, as a till rounds the tax of
+each rate to the cent and adds those amounts, and refuses `precise`: CIS
+checks the total against the sum of the amounts rounded to the cent (check
+v166).
 
 The examples `pp-bar`, `pp-pizzeria` and `pp-restaurant` come from real
 receipts and keep their menu prices. `pp-net-prices` uses prices without

@@ -372,6 +372,26 @@ func TestRounding(t *testing.T) {
 	assert.True(t, faults.HasCode(faultCode("20")), "got %s", faults)
 }
 
+func TestRoundingRule(t *testing.T) {
+	t.Run("currency when the invoice has no tax", func(t *testing.T) {
+		inv := testInvoice()
+		inv.Tax = nil
+		require.NoError(t, inv.Calculate())
+		assert.Equal(t, tax.RoundingRuleCurrency, inv.Tax.Rounding)
+	})
+	t.Run("currency when the rule is empty", func(t *testing.T) {
+		inv := testInvoice()
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+		assert.Equal(t, tax.RoundingRuleCurrency, inv.Tax.Rounding)
+	})
+	t.Run("precise refused", func(t *testing.T) {
+		inv := testInvoice()
+		inv.Tax.Rounding = tax.RoundingRulePrecise
+		assertFault(t, inv, faultCode("46"))
+	})
+}
+
 func TestTaxComboRules(t *testing.T) {
 	inv := testInvoice()
 	inv.Lines[0].Taxes = tax.Set{{Category: tax.CategoryVAT, Key: tax.KeyReverseCharge}}
