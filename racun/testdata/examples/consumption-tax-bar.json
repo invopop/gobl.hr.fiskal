@@ -4,16 +4,6 @@
 	],
 	"$regime": "HR",
 	"$schema": "https://gobl.org/draft-0/bill/invoice",
-	"charges": [
-		{
-			"base": "6.25",
-			"ext": {
-				"hr-fiskal-tax-category": "PP"
-			},
-			"percent": "3%",
-			"reason": "Porez na potrošnju"
-		}
-	],
 	"code": "1455",
 	"currency": "EUR",
 	"issue_date": "2026-11-06",
@@ -22,13 +12,17 @@
 		{
 			"item": {
 				"name": "Pelinkovac 0,03 l",
-				"price": "3.90625"
+				"price": "4.00"
 			},
 			"quantity": 2,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		}
@@ -70,7 +64,10 @@
 		}
 	},
 	"tax": {
-		"prices_include": "VAT"
+		"prices_include": [
+			"VAT",
+			"PP"
+		]
 	},
 	"type": "standard",
 	"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a11"

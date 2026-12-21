@@ -4,16 +4,6 @@
 	],
 	"$regime": "HR",
 	"$schema": "https://gobl.org/draft-0/bill/invoice",
-	"charges": [
-		{
-			"base": "13.90",
-			"ext": {
-				"hr-fiskal-tax-category": "PP"
-			},
-			"percent": "3%",
-			"reason": "Porez na potrošnju"
-		}
-	],
 	"code": "1878",
 	"currency": "EUR",
 	"issue_date": "2026-11-06",
@@ -22,26 +12,34 @@
 		{
 			"item": {
 				"name": "Somersby 0.33l",
-				"price": "4.1015625"
+				"price": "4.20"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Točeno pivo 0.5l",
-				"price": "4.4921875"
+				"price": "4.60"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
@@ -87,13 +85,17 @@
 		{
 			"item": {
 				"name": "postava stola",
-				"price": "0.48828125"
+				"price": "0.50"
 			},
 			"quantity": 2,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
@@ -113,13 +115,17 @@
 		{
 			"item": {
 				"name": "Bijelo vino 1l",
-				"price": "19.53125"
+				"price": "20.00"
 			},
 			"quantity": 0.4,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		}
@@ -161,8 +167,11 @@
 		}
 	},
 	"tax": {
-		"prices_include": "VAT"
+		"prices_include": [
+			"VAT",
+			"PP"
+		]
 	},
 	"type": "standard",
-	"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a12"
+	"uuid": "019b3e9c-6d52-7a31-8e4f-1c2d3e4f5a6b"
 }

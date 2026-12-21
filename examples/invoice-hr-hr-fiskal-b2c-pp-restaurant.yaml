@@ -1,23 +1,23 @@
-# A restaurant receipt of July 2025, with the consumption tax (PP) as a
-# charge on the whole invoice. The menu prices include VAT and, on drinks,
-# PP, which share one base, the price without VAT. A charge is not a tax of
-# the line, so a line's price must not include PP: menu price x 1.25 / 1.28.
+# A restaurant receipt of July 2025, with the consumption tax (PP) as a tax
+# on each line that pays it. The lines are the receipt's: its names,
+# quantities and menu prices. The prices include VAT and, on drinks, PP, so
+# prices_include lists both, and GOBL takes them out together: a 4.20 cider
+# has a base of 4.20 / 1.28.
 # As on the receipt, the cover charge (postava stola) pays PP too. The
-# charge's base is the receipt's 13.90, the amount without VAT of the lines
-# that pay PP: (4.20 + 4.60 + 2 x 0.50 + 0.4 x 20.00) / 1.28 = 13.906.
-# invoice-hr-hr-fiskal-b2c-pp-restaurant-tax.yaml is the same receipt with
-# PP as a tax on the lines, and its menu prices.
+# receipt shows PDV 25 % 3.48 and PNP (PP) 0.42 on 13.90, PDV 13 % 4.05 on
+# 31.15, and 53.00 in total; GOBL gives the same with the currency rounding
+# rule, the addon's default.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
-uuid: "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a12"
+uuid: "019b3e9c-6d52-7a31-8e4f-1c2d3e4f5a6b"
 type: standard
 code: "1878"
 issue_date: "2026-11-06"
 issue_time: "20:27:53"
 currency: "EUR"
 tax:
-  prices_include: VAT
+  prices_include: [VAT, PP]
 
 supplier:
   name: "Invopop d.o.o."
@@ -42,19 +42,23 @@ lines:
   - quantity: 1
     item:
       name: "Somersby 0.33l"
-      price: "4.1015625" # 4.20 x 1.25 / 1.28
+      price: "4.20"
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   # Draught beer
   - quantity: 1
     item:
       name: "Točeno pivo 0.5l"
-      price: "4.4921875" # 4.60 x 1.25 / 1.28
+      price: "4.60"
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   - quantity: 1
     item:
@@ -86,10 +90,12 @@ lines:
   - quantity: 2
     item:
       name: "postava stola"
-      price: "0.48828125" # 0.50 x 1.25 / 1.28
+      price: "0.50"
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   # Tuna pizza
   - quantity: 1
@@ -104,19 +110,12 @@ lines:
   - quantity: 0.4
     item:
       name: "Bijelo vino 1l"
-      price: "19.53125" # 20.00 x 1.25 / 1.28
+      price: "20.00"
     taxes:
       - cat: VAT
         rate: general
-
-# The consumption tax: 3 % of the amount without VAT of the lines that pay
-# it.
-charges:
-  - reason: "Porez na potrošnju"
-    base: "13.90"
-    percent: "3%"
-    ext:
-      hr-fiskal-tax-category: "PP"
+      - cat: PP
+        percent: "3%"
 
 payment:
   advances:

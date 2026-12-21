@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "1d04d7e777b22b124561a6c57ab51f235934ec5cb06aa41b04f366cae38057a8"
+			"val": "a579699d539b321ff215390915edd03ccf68ba7c9d3593fd7ee35ad0c053fe39"
 		}
 	},
 	"doc": {
@@ -21,7 +21,10 @@
 		"issue_time": "21:36:04",
 		"currency": "EUR",
 		"tax": {
-			"prices_include": "VAT",
+			"prices_include": [
+				"VAT",
+				"PP"
+			],
 			"rounding": "currency"
 		},
 		"supplier": {
@@ -58,9 +61,9 @@
 				"quantity": "1",
 				"item": {
 					"name": "Točeno pivo 0,30 l",
-					"price": "16.6015625"
+					"price": "17.00"
 				},
-				"sum": "16.60",
+				"sum": "17.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -70,18 +73,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "16.60"
+				"total": "17.00"
 			},
 			{
 				"i": 2,
 				"quantity": "2",
 				"item": {
 					"name": "Točeno pivo 0,50 l",
-					"price": "19.53125"
+					"price": "20.00"
 				},
-				"sum": "39.06",
+				"sum": "40.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -91,18 +98,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "39.06"
+				"total": "40.00"
 			},
 			{
 				"i": 3,
 				"quantity": "1",
 				"item": {
 					"name": "Cedevita",
-					"price": "14.6484375"
+					"price": "15.00"
 				},
-				"sum": "14.65",
+				"sum": "15.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -112,18 +123,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "14.65"
+				"total": "15.00"
 			},
 			{
 				"i": 4,
 				"quantity": "1",
 				"item": {
 					"name": "Mineralna voda 0,25 l",
-					"price": "12.6953125"
+					"price": "13.00"
 				},
-				"sum": "12.70",
+				"sum": "13.00",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -133,9 +148,13 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "12.70"
+				"total": "13.00"
 			},
 			{
 				"i": 5,
@@ -201,18 +220,6 @@
 				"total": "60.00"
 			}
 		],
-		"charges": [
-			{
-				"i": 1,
-				"reason": "Porez na potrošnju",
-				"base": "66.41",
-				"percent": "3%",
-				"amount": "1.99",
-				"ext": {
-					"hr-fiskal-tax-category": "PP"
-				}
-			}
-		],
 		"payment": {
 			"advances": [
 				{
@@ -224,10 +231,9 @@
 			]
 		},
 		"totals": {
-			"sum": "260.01",
-			"charge": "1.99",
-			"tax_included": "36.96",
-			"total": "225.04",
+			"sum": "262.00",
+			"tax_included": "38.95",
+			"total": "223.05",
 			"taxes": {
 				"categories": [
 					{
@@ -253,11 +259,22 @@
 							}
 						],
 						"amount": "36.96"
+					},
+					{
+						"code": "PP",
+						"rates": [
+							{
+								"base": "66.41",
+								"percent": "3%",
+								"amount": "1.99"
+							}
+						],
+						"amount": "1.99"
 					}
 				],
-				"sum": "36.96"
+				"sum": "38.95"
 			},
-			"tax": "36.96",
+			"tax": "38.95",
 			"total_with_tax": "262.00",
 			"payable": "262.00",
 			"advance": "262.00",

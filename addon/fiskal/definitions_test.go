@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/invopop/gobl.hr.fiskal/addon/fiskal"
-	"github.com/invopop/gobl/bill"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/head"
 	"github.com/invopop/gobl/i18n"
@@ -36,15 +35,10 @@ func TestExtensionUsage(t *testing.T) {
 		Schemas: []string{org.ShortSchemaParty},
 		Paths:   []string{"$.supplier"},
 	}
-	charge := &cbc.Usage{
-		Keys:    []cbc.Key{fiskal.V1},
-		Schemas: []string{bill.ShortSchemaCharge},
-	}
 	want := map[cbc.Key]*cbc.Usage{
 		fiskal.ExtKeyPremises:      supplier,
 		fiskal.ExtKeyDevice:        supplier,
 		fiskal.ExtKeySequenceScope: supplier,
-		fiskal.ExtKeyTaxCategory:   charge,
 		fiskal.ExtKeyVATStatus:     supplier,
 	}
 	for key, usage := range want {

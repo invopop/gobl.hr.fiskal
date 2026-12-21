@@ -2,10 +2,8 @@
 # kept as euros). Soft drinks and mineral water pay PP too; natural water
 # and 100 % juices without added sugar do not.
 # The menu prices include VAT and, on drinks, the consumption tax (PP),
-# which share one base, the price without VAT. PP is a charge on the whole
-# invoice, so a drink's price includes VAT only: menu price x 1.25 / 1.28.
-# The charge's base is the drinks' amount without VAT, rounded to the cent:
-# (17.00 + 2 x 20.00 + 15.00 + 13.00) / 1.28 = 66.40625, so 66.41.
+# which share one base, the price without VAT. The lines keep the menu
+# prices, with prices_include [VAT, PP]: a line without PP includes VAT only.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -16,7 +14,7 @@ issue_date: "2026-11-06"
 issue_time: "21:36:04"
 currency: "EUR"
 tax:
-  prices_include: VAT
+  prices_include: [VAT, PP]
 
 supplier:
   name: "Invopop d.o.o."
@@ -41,37 +39,45 @@ lines:
   - quantity: 1
     item:
       name: "Točeno pivo 0,30 l"
-      price: "16.6015625" # 17.00 x 1.25 / 1.28
+      price: "17.00"
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   # Draught beer
   - quantity: 2
     item:
       name: "Točeno pivo 0,50 l"
-      price: "19.53125" # 20.00 x 1.25 / 1.28
+      price: "20.00"
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   # Cedevita, a vitamin soft drink
   - quantity: 1
     item:
       name: "Cedevita"
-      price: "14.6484375" # 15.00 x 1.25 / 1.28
+      price: "15.00"
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   # Mineral water
   - quantity: 1
     item:
       name: "Mineralna voda 0,25 l"
-      price: "12.6953125" # 13.00 x 1.25 / 1.28
+      price: "13.00"
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   # Mixed pizza, large
   - quantity: 1
@@ -99,14 +105,6 @@ lines:
     taxes:
       - cat: VAT
         rate: reduced
-
-# The consumption tax: 3 % of the drinks' amount without VAT.
-charges:
-  - reason: "Porez na potrošnju"
-    base: "66.41"
-    percent: "3%"
-    ext:
-      hr-fiskal-tax-category: "PP"
 
 payment:
   advances:

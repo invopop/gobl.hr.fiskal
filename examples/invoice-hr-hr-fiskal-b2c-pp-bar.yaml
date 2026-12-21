@@ -1,11 +1,9 @@
 # A bar receipt with one drink and the consumption tax, after a real
 # receipt of 2025: 2 x 4.00, of which VAT 1.56 and PP 0.19 on a base of 6.25.
 # The menu price includes VAT and the consumption tax (PP), which share one
-# base, the price without VAT: 4.00 = 3.125 x (1 + 25 % + 3 %). PP is a
-# charge on the whole invoice, so the line's price includes VAT only:
-# 4.00 x 1.25 / 1.28 = 3.90625. The charge's base is the drinks' amount
-# without VAT, 2 x 4.00 / 1.28 = 6.25, and the total is the sum of the menu
-# prices.
+# base, the price without VAT: 4.00 = 3.125 x (1 + 25 % + 3 %). The line
+# keeps the menu price, with prices_include [VAT, PP], and GOBL works out the
+# base, 2 x 4.00 / 1.28 = 6.25.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -16,7 +14,7 @@ issue_date: "2026-11-06"
 issue_time: "16:07:00"
 currency: "EUR"
 tax:
-  prices_include: VAT
+  prices_include: [VAT, PP]
 
 supplier:
   name: "Invopop d.o.o."
@@ -41,18 +39,12 @@ lines:
   - quantity: 2
     item:
       name: "Pelinkovac 0,03 l"
-      price: "3.90625" # 4.00 x 1.25 / 1.28
+      price: "4.00"
     taxes:
       - cat: VAT
         rate: general
-
-# The consumption tax: 3 % of the drinks' amount without VAT.
-charges:
-  - reason: "Porez na potrošnju"
-    base: "6.25"
-    percent: "3%"
-    ext:
-      hr-fiskal-tax-category: "PP"
+      - cat: PP
+        percent: "3%"
 
 payment:
   advances:
