@@ -256,7 +256,8 @@ The examples `pp-bar`, `pp-pizzeria` and `pp-restaurant` come from real
 receipts and keep their menu prices. `pp-net-prices` uses prices without
 VAT.
 
-PP needs a percent from 0 to 3 %, and its line still needs VAT.
+PP needs a percent from 0 to 3 %, and its line, discount or charge still
+needs VAT.
 
 A charge without taxes is a fee
 (`Naknade`), such as a bottle deposit (*povratna naknada*). It needs a

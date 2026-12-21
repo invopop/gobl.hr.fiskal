@@ -264,9 +264,9 @@ func billInvoiceRules() *rules.Set {
 		// Drop a rule when racun supports its case. Rule 21, a
 		// charge without taxes, went when racun began to report fees.
 		//
-		// Rules 20, 22 and 23 stay: the invoice request has no element for a
-		// rounding amount, a discount without taxes or a line without taxes.
-		// Each changes the total but no tax breakdown, and CIS checks that
+		// Rules 20, 22, 23 and 45 stay: CIS has no entry for a rounding
+		// amount, or for a discount, line or taxed charge without VAT. Each
+		// changes the total but no tax breakdown, and CIS checks that
 		// the total is the sum of the breakdowns (check v166, spec v2.7,
 		// p. 212). A line must say how VAT applies to it, even when it is
 		// exempt or outside its scope, for racun to put its amount in the
@@ -278,12 +278,19 @@ func billInvoiceRules() *rules.Set {
 			rules.Assert("19", "invoice total must not be negative: corrections are not supported yet",
 				is.Func("payable not negative", totalsPayableNotNegative),
 			),
-			rules.Assert("20", "invoice rounding is not supported: the invoice request has no element for it",
+			rules.Assert("20", "invoice rounding is not supported: CIS has no entry for a rounding amount",
 				is.Func("no rounding", totalsHaveNoRounding),
 			),
 		),
 		rules.Field("charges",
 			rules.Each(
+				rules.When(is.Func("taxed", chargeHasTaxes),
+					rules.Field("taxes",
+						rules.Assert("45", "invoice charge with taxes requires VAT, with the key exempt or outside-scope when no VAT applies: CIS has no entry for a taxed amount without VAT; a charge without taxes is a fee",
+							is.Func("has VAT", taxesHaveVAT),
+						),
+					),
+				),
 				// A charge without taxes is a fee, such as a bottle deposit,
 				// which racun reports by its name and amount (Naknada). The
 				// name is the charge's reason, up to the 100 characters NazivN
@@ -307,7 +314,7 @@ func billInvoiceRules() *rules.Set {
 		rules.Field("discounts",
 			rules.Each(
 				rules.Field("taxes",
-					rules.Assert("22", "invoice discount requires VAT: the invoice request has no element for a discount without VAT",
+					rules.Assert("22", "invoice discount requires VAT: CIS has no entry for a discount without VAT",
 						is.Present, is.Func("has VAT", taxesHaveVAT),
 					),
 				),
@@ -316,7 +323,7 @@ func billInvoiceRules() *rules.Set {
 		rules.Field("lines",
 			rules.Each(
 				rules.Field("taxes",
-					rules.Assert("23", "invoice line requires VAT, with the key exempt or outside-scope when no VAT applies: the invoice request has no element for a line without VAT",
+					rules.Assert("23", "invoice line requires VAT, with the key exempt or outside-scope when no VAT applies: CIS has no entry for a line without VAT",
 						is.Present, is.Func("has VAT", taxesHaveVAT),
 					),
 				),
@@ -406,6 +413,11 @@ func chargeIsFee(val any) bool {
 // taxesHaveVAT is true when the set has a VAT combo. With no VAT, the
 // amount is in the total but in no VAT breakdown, and CIS refuses the
 // invoice (check v166).
+func chargeHasTaxes(val any) bool {
+	c, ok := val.(*bill.Charge)
+	return ok && c != nil && len(c.Taxes) > 0
+}
+
 func taxesHaveVAT(val any) bool {
 	ts, ok := val.(tax.Set)
 	return ok && ts.Get(tax.CategoryVAT) != nil

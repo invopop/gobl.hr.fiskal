@@ -157,6 +157,9 @@ func TestConsumptionTaxRules(t *testing.T) {
 		{"PP alone, without VAT", func(inv *bill.Invoice) {
 			inv.Lines[0].Taxes = tax.Set{{Category: hr.TaxCategoryPP, Percent: &threePercent}}
 		}, faultCode("23")},
+		{"a charge with PP alone, without VAT", func(inv *bill.Invoice) {
+			inv.Charges = []*bill.Charge{{Amount: num.MakeAmount(1000, 2), Reason: "Glazba uživo", Taxes: tax.Set{{Category: hr.TaxCategoryPP, Percent: &threePercent}}}} // live music
+		}, faultCode("45")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -165,6 +168,17 @@ func TestConsumptionTaxRules(t *testing.T) {
 			assertFault(t, inv, tt.code)
 		})
 	}
+}
+
+// A charge with VAT and PP, such as a cover charge, is taxed like a drink.
+func TestConsumptionTaxOnCharge(t *testing.T) {
+	inv := testInvoice()
+	inv.Lines = []*bill.Line{twoDrinksWithPP("3.125")}
+	inv.Charges = []*bill.Charge{{Amount: num.MakeAmount(100, 2), Reason: "Postava stola", Taxes: vatAndPP(threePercent)}} // cover charge
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	base, pp := categoryTotal(t, inv, hr.TaxCategoryPP)
+	assert.Equal(t, []string{"7.25", "0.22"}, []string{base, pp})
 }
 
 func taxComboFault(n string) rules.Code {
