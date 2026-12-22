@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "a579699d539b321ff215390915edd03ccf68ba7c9d3593fd7ee35ad0c053fe39"
+			"val": "5d0fc389d7f94040be0f3c3483eee67ac469634737e8f152d798188d7a494f7e"
 		}
 	},
 	"doc": {
@@ -21,10 +21,6 @@
 		"issue_time": "21:36:04",
 		"currency": "EUR",
 		"tax": {
-			"prices_include": [
-				"VAT",
-				"PP"
-			],
 			"rounding": "currency"
 		},
 		"supplier": {
@@ -70,13 +66,15 @@
 						"key": "standard",
 						"rate": "general",
 						"percent": "25.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
 					},
 					{
 						"cat": "PP",
-						"percent": "3%"
+						"percent": "3%",
+						"included": true
 					}
 				],
 				"total": "17.00"
@@ -95,13 +93,15 @@
 						"key": "standard",
 						"rate": "general",
 						"percent": "25.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
 					},
 					{
 						"cat": "PP",
-						"percent": "3%"
+						"percent": "3%",
+						"included": true
 					}
 				],
 				"total": "40.00"
@@ -120,13 +120,15 @@
 						"key": "standard",
 						"rate": "general",
 						"percent": "25.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
 					},
 					{
 						"cat": "PP",
-						"percent": "3%"
+						"percent": "3%",
+						"included": true
 					}
 				],
 				"total": "15.00"
@@ -145,13 +147,15 @@
 						"key": "standard",
 						"rate": "general",
 						"percent": "25.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
 					},
 					{
 						"cat": "PP",
-						"percent": "3%"
+						"percent": "3%",
+						"included": true
 					}
 				],
 				"total": "13.00"
@@ -170,6 +174,7 @@
 						"key": "standard",
 						"rate": "reduced",
 						"percent": "13.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
@@ -191,6 +196,7 @@
 						"key": "standard",
 						"rate": "reduced",
 						"percent": "13.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
@@ -212,6 +218,7 @@
 						"key": "standard",
 						"rate": "reduced",
 						"percent": "13.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
@@ -241,6 +248,7 @@
 						"rates": [
 							{
 								"key": "standard",
+								"included": true,
 								"ext": {
 									"untdid-tax-category": "S"
 								},
@@ -250,6 +258,7 @@
 							},
 							{
 								"key": "standard",
+								"included": true,
 								"ext": {
 									"untdid-tax-category": "S"
 								},
@@ -264,6 +273,7 @@
 						"code": "PP",
 						"rates": [
 							{
+								"included": true,
 								"base": "66.41",
 								"percent": "3%",
 								"amount": "1.99"

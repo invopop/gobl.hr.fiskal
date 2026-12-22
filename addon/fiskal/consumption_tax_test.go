@@ -64,8 +64,10 @@ func twoDrinksWithPP(price string) *bill.Line {
 func TestConsumptionTax(t *testing.T) {
 	t.Run("menu prices that include VAT and PP", func(t *testing.T) {
 		inv := testInvoice()
-		inv.Tax.PricesInclude = tax.CategoryCodes{tax.CategoryVAT, hr.TaxCategoryPP}
 		inv.Lines = []*bill.Line{twoDrinksWithPP("4.00")}
+		for _, c := range inv.Lines[0].Taxes {
+			c.Included = true
+		}
 		require.NoError(t, inv.Calculate())
 		require.NoError(t, rules.Validate(inv))
 
@@ -77,8 +79,8 @@ func TestConsumptionTax(t *testing.T) {
 	})
 	t.Run("prices that include VAT only", func(t *testing.T) {
 		inv := testInvoice()
-		inv.Tax.PricesInclude = tax.CategoryCodes{tax.CategoryVAT}
 		inv.Lines = []*bill.Line{twoDrinksWithPP("3.90625")} // 4.00 × 1.25 / 1.28
+		inv.Lines[0].Taxes[0].Included = true
 		require.NoError(t, inv.Calculate())
 		require.NoError(t, rules.Validate(inv))
 		assert.Equal(t, "8.00", inv.Totals.Payable.String())

@@ -2,8 +2,8 @@
 # receipt of 2025: 2 x 4.00, of which VAT 1.56 and PP 0.19 on a base of 6.25.
 # The menu price includes VAT and the consumption tax (PP), which share one
 # base, the price without VAT: 4.00 = 3.125 x (1 + 25 % + 3 %). The line
-# keeps the menu price, with prices_include [VAT, PP], and GOBL works out the
-# base, 2 x 4.00 / 1.28 = 6.25.
+# keeps the menu price, with both taxes marked as included, and GOBL works
+# out the base, 2 x 4.00 / 1.28 = 6.25.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -13,8 +13,6 @@ code: "1455"
 issue_date: "2026-11-06"
 issue_time: "16:07:00"
 currency: "EUR"
-tax:
-  prices_include: [VAT, PP]
 
 supplier:
   name: "Invopop d.o.o."
@@ -42,8 +40,10 @@ lines:
       price: "4.00"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
 payment:

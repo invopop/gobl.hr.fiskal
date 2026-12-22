@@ -18,11 +18,13 @@
 			"taxes": [
 				{
 					"cat": "VAT",
-					"rate": "general"
+					"rate": "general",
+					"included": true
 				},
 				{
 					"cat": "PP",
-					"percent": "3%"
+					"percent": "3%",
+					"included": true
 				}
 			]
 		},
@@ -35,11 +37,13 @@
 			"taxes": [
 				{
 					"cat": "VAT",
-					"rate": "general"
+					"rate": "general",
+					"included": true
 				},
 				{
 					"cat": "PP",
-					"percent": "3%"
+					"percent": "3%",
+					"included": true
 				}
 			]
 		},
@@ -52,7 +56,8 @@
 			"taxes": [
 				{
 					"cat": "VAT",
-					"rate": "reduced"
+					"rate": "reduced",
+					"included": true
 				}
 			]
 		},
@@ -65,7 +70,8 @@
 			"taxes": [
 				{
 					"cat": "VAT",
-					"rate": "reduced"
+					"rate": "reduced",
+					"included": true
 				}
 			]
 		},
@@ -78,7 +84,8 @@
 			"taxes": [
 				{
 					"cat": "VAT",
-					"rate": "reduced"
+					"rate": "reduced",
+					"included": true
 				}
 			]
 		},
@@ -91,11 +98,13 @@
 			"taxes": [
 				{
 					"cat": "VAT",
-					"rate": "general"
+					"rate": "general",
+					"included": true
 				},
 				{
 					"cat": "PP",
-					"percent": "3%"
+					"percent": "3%",
+					"included": true
 				}
 			]
 		},
@@ -108,7 +117,8 @@
 			"taxes": [
 				{
 					"cat": "VAT",
-					"rate": "reduced"
+					"rate": "reduced",
+					"included": true
 				}
 			]
 		},
@@ -121,11 +131,13 @@
 			"taxes": [
 				{
 					"cat": "VAT",
-					"rate": "general"
+					"rate": "general",
+					"included": true
 				},
 				{
 					"cat": "PP",
-					"percent": "3%"
+					"percent": "3%",
+					"included": true
 				}
 			]
 		}
@@ -166,12 +178,7 @@
 			"country": "HR"
 		}
 	},
-	"tax": {
-		"prices_include": [
-			"VAT",
-			"PP"
-		]
-	},
+	"tax": {},
 	"type": "standard",
 	"uuid": "019b3e9c-6d52-7a31-8e4f-1c2d3e4f5a6b"
 }

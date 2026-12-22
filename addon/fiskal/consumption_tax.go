@@ -15,7 +15,7 @@ import (
 // The invoice carries PP as a tax on the lines, discounts and charges it
 // applies to: a combo of the hr regime's PP category, next to VAT, with the
 // municipality's rate as its percent. GOBL works out the base from the
-// lines, and with prices_include [VAT, PP] a line keeps its menu price.
+// lines, and with both taxes marked as included a line keeps its menu price.
 //
 // PP is not a charge on the whole invoice: a B2C receipt shows which lines
 // pay PP, so this addon keeps the shape of the receipt. A charge without

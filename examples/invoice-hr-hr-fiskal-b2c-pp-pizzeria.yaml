@@ -3,7 +3,8 @@
 # and 100 % juices without added sugar do not.
 # The menu prices include VAT and, on drinks, the consumption tax (PP),
 # which share one base, the price without VAT. The lines keep the menu
-# prices, with prices_include [VAT, PP]: a line without PP includes VAT only.
+# prices, with every tax marked as included: a line without PP includes VAT
+# only.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -13,8 +14,6 @@ code: "5450"
 issue_date: "2026-11-06"
 issue_time: "21:36:04"
 currency: "EUR"
-tax:
-  prices_include: [VAT, PP]
 
 supplier:
   name: "Invopop d.o.o."
@@ -42,8 +41,10 @@ lines:
       price: "17.00"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
   # Draught beer
@@ -53,8 +54,10 @@ lines:
       price: "20.00"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
   # Cedevita, a vitamin soft drink
@@ -64,8 +67,10 @@ lines:
       price: "15.00"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
   # Mineral water
@@ -75,8 +80,10 @@ lines:
       price: "13.00"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
   # Mixed pizza, large
@@ -86,6 +93,7 @@ lines:
       price: "57.00"
     taxes:
       - cat: VAT
+        included: true
         rate: reduced
 
   # Seafood pizza, large
@@ -95,6 +103,7 @@ lines:
       price: "60.00"
     taxes:
       - cat: VAT
+        included: true
         rate: reduced
 
   # House pizza, large
@@ -104,6 +113,7 @@ lines:
       price: "60.00"
     taxes:
       - cat: VAT
+        included: true
         rate: reduced
 
 payment:

@@ -211,12 +211,10 @@ An invoice carries PP as a tax on the lines. Each drink line has a PP tax next t
 with the municipality's rate as its `percent` (the `hr` regime gives PP no
 rates). GOBL works out the base of PP from the lines that carry it, so food
 on the same invoice stays out of it, and the invoice shows which lines
-carry PP. With `prices_include: [VAT, PP]`, each line keeps its menu
+carry PP. With both taxes marked as `included`, each line keeps its menu
 price, as on the receipt:
 
 ```yaml
-tax:
-  prices_include: [VAT, PP]
 lines:
   - quantity: 2
     item:
@@ -225,8 +223,10 @@ lines:
     taxes:
       - cat: VAT
         rate: general
+        included: true
       - cat: PP
         percent: "3%"
+        included: true
 ```
 
 A discount or charge on the whole invoice can carry PP too, next to its
@@ -244,9 +244,10 @@ the GOBL total holds PP, so the two agree. An issuer not registered for VAT
 pays PP too: CIS gets its total and its `Pnp`, with no VAT breakdown.
 
 A menu price includes VAT and PP: menu price = net price × (1 + VAT + PP).
-`prices_include: [VAT, PP]` says so: a line's price
-includes the listed taxes that the line has, so GOBL divides a drink by
-1.28 and food by 1.13. For two drinks at 4.00, the base is 6.25, PP is 0.19
+The `included` flag on each tax says so: a line's price includes the taxes
+marked as included, so GOBL divides a drink by 1.28 and food by 1.13. GOBL
+takes the taxes out per group of lines with the same included rates, as a
+till does, so the amounts match the receipt to the cent. For two drinks at 4.00, the base is 6.25, PP is 0.19
 and VAT is 1.56, and the total is the menu's 8.00.
 
 The addon sets the `currency` rounding rule, as a till rounds the tax of

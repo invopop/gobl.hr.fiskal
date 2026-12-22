@@ -104,8 +104,8 @@ func newAddon() *tax.AddonDef {
 				the hr regime's PP category and the rate as its percent; GOBL
 				works out its base from those lines. PP is not part of the VAT
 				base, and has the same base as VAT, so a menu price that includes
-				both is the net price x (1 + VAT + PP): with prices_include
-				[VAT, PP], each line keeps its menu price.
+				both is the net price x (1 + VAT + PP): with both taxes marked as
+				included, each line keeps its menu price.
 
 				A fee that is not a tax, such as the deposit on a bottle or can
 				(povratna naknada), is a charge without taxes. CIS receives it by its name, the charge's

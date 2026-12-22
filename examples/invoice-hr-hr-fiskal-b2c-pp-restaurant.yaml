@@ -1,8 +1,8 @@
 # A restaurant receipt of July 2025, with the consumption tax (PP) as a tax
 # on each line that pays it. The lines are the receipt's: its names,
 # quantities and menu prices. The prices include VAT and, on drinks, PP, so
-# prices_include lists both, and GOBL takes them out together: a 4.20 cider
-# has a base of 4.20 / 1.28.
+# every tax is marked as included, and GOBL takes them out together: a 4.20
+# cider has a base of 4.20 / 1.28.
 # As on the receipt, the cover charge (postava stola) pays PP too. The
 # receipt shows PDV 25 % 3.48 and PNP (PP) 0.42 on 13.90, PDV 13 % 4.05 on
 # 31.15, and 53.00 in total; GOBL gives the same with the currency rounding
@@ -16,8 +16,6 @@ code: "1878"
 issue_date: "2026-11-06"
 issue_time: "20:27:53"
 currency: "EUR"
-tax:
-  prices_include: [VAT, PP]
 
 supplier:
   name: "Invopop d.o.o."
@@ -45,8 +43,10 @@ lines:
       price: "4.20"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
   # Draught beer
@@ -56,8 +56,10 @@ lines:
       price: "4.60"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
   - quantity: 1
@@ -66,6 +68,7 @@ lines:
       price: "12.90"
     taxes:
       - cat: VAT
+        included: true
         rate: reduced
 
   # Pâté
@@ -75,6 +78,7 @@ lines:
       price: "6.10"
     taxes:
       - cat: VAT
+        included: true
         rate: reduced
 
   # Garlic bread
@@ -84,6 +88,7 @@ lines:
       price: "4.20"
     taxes:
       - cat: VAT
+        included: true
         rate: reduced
 
   # Cover charge, per person
@@ -93,8 +98,10 @@ lines:
       price: "0.50"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
   # Tuna pizza
@@ -104,6 +111,7 @@ lines:
       price: "12.00"
     taxes:
       - cat: VAT
+        included: true
         rate: reduced
 
   # White wine, by the litre
@@ -113,8 +121,10 @@ lines:
       price: "20.00"
     taxes:
       - cat: VAT
+        included: true
         rate: general
       - cat: PP
+        included: true
         percent: "3%"
 
 payment:

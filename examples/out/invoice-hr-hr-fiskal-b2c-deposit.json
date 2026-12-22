@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "fb7ff73315d24148651bfba6abf21f0877b1bfc7f53ef2c1616b379ae1b81b86"
+			"val": "77da91002490460e4ed84451e43527bb73945447955f75f1f5c76fb9dd25950f"
 		}
 	},
 	"doc": {
@@ -67,6 +67,7 @@
 						"key": "standard",
 						"rate": "general",
 						"percent": "25.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
@@ -88,6 +89,7 @@
 						"key": "standard",
 						"rate": "general",
 						"percent": "25.0%",
+						"included": true,
 						"ext": {
 							"untdid-tax-category": "S"
 						}
@@ -125,6 +127,7 @@
 						"rates": [
 							{
 								"key": "standard",
+								"included": true,
 								"ext": {
 									"untdid-tax-category": "S"
 								},
