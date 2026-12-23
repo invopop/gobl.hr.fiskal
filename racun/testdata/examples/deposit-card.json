@@ -18,7 +18,7 @@
 		{
 			"item": {
 				"name": "Pivo 0,5 l limenka",
-				"price": "1.29"
+				"price": "1.032"
 			},
 			"quantity": 6,
 			"taxes": [
@@ -31,7 +31,7 @@
 		{
 			"item": {
 				"name": "Mineralna voda 1,5 l",
-				"price": "0.89"
+				"price": "0.712"
 			},
 			"quantity": 2,
 			"taxes": [
@@ -77,9 +77,6 @@
 			"code": "80432461483",
 			"country": "HR"
 		}
-	},
-	"tax": {
-		"prices_include": "VAT"
 	},
 	"type": "standard",
 	"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a14"

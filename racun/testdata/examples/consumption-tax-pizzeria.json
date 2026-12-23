@@ -4,16 +4,6 @@
 	],
 	"$regime": "HR",
 	"$schema": "https://gobl.org/draft-0/bill/invoice",
-	"charges": [
-		{
-			"base": "66.41",
-			"ext": {
-				"hr-fiskal-tax-category": "PP"
-			},
-			"percent": "3%",
-			"reason": "Porez na potrošnju"
-		}
-	],
 	"code": "5450",
 	"currency": "EUR",
 	"issue_date": "2026-11-06",
@@ -22,59 +12,75 @@
 		{
 			"item": {
 				"name": "Točeno pivo 0,30 l",
-				"price": "16.6015625"
+				"price": "13.28125"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Točeno pivo 0,50 l",
-				"price": "19.53125"
+				"price": "15.625"
 			},
 			"quantity": 2,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Cedevita",
-				"price": "14.6484375"
+				"price": "11.71875"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Mineralna voda 0,25 l",
-				"price": "12.6953125"
+				"price": "10.15625"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Pizza miješana, velika",
-				"price": "57.00"
+				"price": "50.442478"
 			},
 			"quantity": 1,
 			"taxes": [
@@ -87,7 +93,7 @@
 		{
 			"item": {
 				"name": "Pizza mare, velika",
-				"price": "60.00"
+				"price": "53.097345"
 			},
 			"quantity": 1,
 			"taxes": [
@@ -100,7 +106,7 @@
 		{
 			"item": {
 				"name": "Pizza kuće, velika",
-				"price": "60.00"
+				"price": "53.097345"
 			},
 			"quantity": 1,
 			"taxes": [
@@ -146,9 +152,6 @@
 			"code": "80432461483",
 			"country": "HR"
 		}
-	},
-	"tax": {
-		"prices_include": "VAT"
 	},
 	"type": "standard",
 	"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a13"

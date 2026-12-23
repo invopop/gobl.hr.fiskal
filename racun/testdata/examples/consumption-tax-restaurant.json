@@ -4,16 +4,6 @@
 	],
 	"$regime": "HR",
 	"$schema": "https://gobl.org/draft-0/bill/invoice",
-	"charges": [
-		{
-			"base": "13.13",
-			"ext": {
-				"hr-fiskal-tax-category": "PP"
-			},
-			"percent": "3%",
-			"reason": "Porez na potrošnju"
-		}
-	],
 	"code": "1878",
 	"currency": "EUR",
 	"issue_date": "2026-11-06",
@@ -21,34 +11,42 @@
 	"lines": [
 		{
 			"item": {
-				"name": "Somersby 0,33 l",
-				"price": "4.1015625"
+				"name": "Somersby 0.33l",
+				"price": "3.28125"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
-				"name": "Točeno pivo 0,5 l",
-				"price": "4.4921875"
+				"name": "Točeno pivo 0.5l",
+				"price": "3.59375"
 			},
 			"quantity": 1,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
-				"name": "BBQ burger",
-				"price": "12.90"
+				"name": "BBQ BURGER",
+				"price": "11.415929"
 			},
 			"quantity": 1,
 			"taxes": [
@@ -60,8 +58,8 @@
 		},
 		{
 			"item": {
-				"name": "Pašteta",
-				"price": "6.10"
+				"name": "pasteta",
+				"price": "5.39823"
 			},
 			"quantity": 1,
 			"taxes": [
@@ -73,8 +71,8 @@
 		},
 		{
 			"item": {
-				"name": "Kruh s lukom",
-				"price": "4.20"
+				"name": "kruh s lukom",
+				"price": "3.716814"
 			},
 			"quantity": 1,
 			"taxes": [
@@ -86,21 +84,25 @@
 		},
 		{
 			"item": {
-				"name": "Postava stola",
-				"price": "0.50"
+				"name": "postava stola",
+				"price": "0.390625"
 			},
 			"quantity": 2,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		},
 		{
 			"item": {
 				"name": "Pizza tuna",
-				"price": "12.00"
+				"price": "10.619469"
 			},
 			"quantity": 1,
 			"taxes": [
@@ -112,14 +114,18 @@
 		},
 		{
 			"item": {
-				"name": "Bijelo vino 1 l",
-				"price": "19.53125"
+				"name": "Bijelo vino 1l",
+				"price": "15.625"
 			},
 			"quantity": 0.4,
 			"taxes": [
 				{
 					"cat": "VAT",
 					"rate": "general"
+				},
+				{
+					"cat": "PP",
+					"percent": "3%"
 				}
 			]
 		}
@@ -160,9 +166,6 @@
 			"country": "HR"
 		}
 	},
-	"tax": {
-		"prices_include": "VAT"
-	},
 	"type": "standard",
-	"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a12"
+	"uuid": "019b3e9c-6d52-7a31-8e4f-1c2d3e4f5a6b"
 }

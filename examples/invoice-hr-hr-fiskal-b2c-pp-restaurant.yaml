@@ -1,22 +1,23 @@
-# A restaurant receipt with drinks, food and a cover charge, after a real
-# receipt of 2025. On that receipt, the till also charged PP on the cover
-# charge; the law taxes only drinks, so here it pays VAT only.
-# The menu prices include VAT and, on drinks, the consumption tax (PP),
-# which share one base, the price without VAT. PP is a charge on the whole
-# invoice, so a drink's price includes VAT only: menu price x 1.25 / 1.28.
-# The charge's base is the drinks' amount without VAT, rounded to the cent:
-# (4.20 + 4.60 + 0.4 x 20.00) / 1.28 = 13.125, so 13.13.
+# A restaurant receipt of July 2025, with the consumption tax (PP) as a tax
+# on each line that pays it. The names and quantities are the receipt's. The
+# prices are without taxes: the menu price / 1.28 with 25 % VAT and 3 % PP,
+# and / 1.13 with 13 % VAT.
+# The till also charged PP on the cover charge (postava stola), and the example
+# keeps it to match the receipt. Do not copy that: the law taxes only drinks,
+# so a cover charge pays VAT only.
+# The receipt shows PDV 25 % 3.48 and PNP (PP) 0.42 on 13.90, PDV 13 % 4.05 on
+# 31.15, and 53.00 in total. GOBL gives the same taxes and total, and a base
+# of 13.91, as 17.80 / 1.28 is 13.90625. The receipt's 13.90 is what is left
+# of 17.80 without the two taxes: 17.80 - 3.48 - 0.42.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
-uuid: "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a12"
+uuid: "019b3e9c-6d52-7a31-8e4f-1c2d3e4f5a6b"
 type: standard
 code: "1878"
 issue_date: "2026-11-06"
 issue_time: "20:27:53"
 currency: "EUR"
-tax:
-  prices_include: VAT
 
 supplier:
   name: "Invopop d.o.o."
@@ -40,25 +41,29 @@ lines:
   # Cider
   - quantity: 1
     item:
-      name: "Somersby 0,33 l"
-      price: "4.1015625" # 4.20 x 1.25 / 1.28
+      name: "Somersby 0.33l"
+      price: "3.28125" # 4.20 / 1.28
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   # Draught beer
   - quantity: 1
     item:
-      name: "Točeno pivo 0,5 l"
-      price: "4.4921875" # 4.60 x 1.25 / 1.28
+      name: "Točeno pivo 0.5l"
+      price: "3.59375" # 4.60 / 1.28
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   - quantity: 1
     item:
-      name: "BBQ burger"
-      price: "12.90"
+      name: "BBQ BURGER"
+      price: "11.415929" # 12.90 / 1.13
     taxes:
       - cat: VAT
         rate: reduced
@@ -66,8 +71,8 @@ lines:
   # Pâté
   - quantity: 1
     item:
-      name: "Pašteta"
-      price: "6.10"
+      name: "pasteta"
+      price: "5.39823" # 6.10 / 1.13
     taxes:
       - cat: VAT
         rate: reduced
@@ -75,26 +80,28 @@ lines:
   # Garlic bread
   - quantity: 1
     item:
-      name: "Kruh s lukom"
-      price: "4.20"
+      name: "kruh s lukom"
+      price: "3.716814" # 4.20 / 1.13
     taxes:
       - cat: VAT
         rate: reduced
 
-  # Cover charge, per person
+  # Cover charge, per person. PP as on the receipt: it should pay VAT only
   - quantity: 2
     item:
-      name: "Postava stola"
-      price: "0.50"
+      name: "postava stola"
+      price: "0.390625" # 0.50 / 1.28
     taxes:
       - cat: VAT
         rate: general
+      - cat: PP
+        percent: "3%"
 
   # Tuna pizza
   - quantity: 1
     item:
       name: "Pizza tuna"
-      price: "12.00"
+      price: "10.619469" # 12.00 / 1.13
     taxes:
       - cat: VAT
         rate: reduced
@@ -102,19 +109,13 @@ lines:
   # White wine, by the litre
   - quantity: 0.4
     item:
-      name: "Bijelo vino 1 l"
-      price: "19.53125" # 20.00 x 1.25 / 1.28
+      name: "Bijelo vino 1l"
+      price: "15.625" # 20.00 / 1.28
     taxes:
       - cat: VAT
         rate: general
-
-# The consumption tax: 3 % of the drinks' amount without VAT.
-charges:
-  - reason: "Porez na potrošnju"
-    base: "13.13"
-    percent: "3%"
-    ext:
-      hr-fiskal-tax-category: "PP"
+      - cat: PP
+        percent: "3%"
 
 payment:
   advances:

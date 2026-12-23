@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "7611dfe712f477b3d57fceae2ef3a98e9136de393d81fb2bbbb1ab4af393d36f"
+			"val": "76ab53d8c6b0c8081913d37ed48d85922844ef6dee4b417349e986fb79e95b39"
 		}
 	},
 	"doc": {
@@ -20,9 +20,6 @@
 		"issue_date": "2026-11-06",
 		"issue_time": "16:07:00",
 		"currency": "EUR",
-		"tax": {
-			"prices_include": "VAT"
-		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
 			"tax_id": {
@@ -57,9 +54,9 @@
 				"quantity": "2",
 				"item": {
 					"name": "Pelinkovac 0,03 l",
-					"price": "3.90625"
+					"price": "3.125"
 				},
-				"sum": "7.81250",
+				"sum": "6.250",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -69,21 +66,13 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "7.81250"
-			}
-		],
-		"charges": [
-			{
-				"i": 1,
-				"reason": "Porez na potrošnju",
-				"base": "6.25",
-				"percent": "3%",
-				"amount": "0.19",
-				"ext": {
-					"hr-fiskal-tax-category": "PP"
-				}
+				"total": "6.250"
 			}
 		],
 		"payment": {
@@ -97,10 +86,8 @@
 			]
 		},
 		"totals": {
-			"sum": "7.81",
-			"charge": "0.19",
-			"tax_included": "1.56",
-			"total": "6.44",
+			"sum": "6.25",
+			"total": "6.25",
 			"taxes": {
 				"categories": [
 					{
@@ -117,11 +104,22 @@
 							}
 						],
 						"amount": "1.56"
+					},
+					{
+						"code": "PP",
+						"rates": [
+							{
+								"base": "6.25",
+								"percent": "3%",
+								"amount": "0.19"
+							}
+						],
+						"amount": "0.19"
 					}
 				],
-				"sum": "1.56"
+				"sum": "1.75"
 			},
-			"tax": "1.56",
+			"tax": "1.75",
 			"total_with_tax": "8.00",
 			"payable": "8.00",
 			"advance": "8.00",

@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "61ac71e4ff5b1837ed2c1a7bd9006c85a6566109c73d715ffa24e593adb0bf60"
+			"val": "dd981e1eee0a06d4b60e50cd9ecebc5c94409bdf2ccc6208edecc545a9852ebd"
 		}
 	},
 	"doc": {
@@ -20,9 +20,6 @@
 		"issue_date": "2026-11-06",
 		"issue_time": "21:36:04",
 		"currency": "EUR",
-		"tax": {
-			"prices_include": "VAT"
-		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
 			"tax_id": {
@@ -57,9 +54,9 @@
 				"quantity": "1",
 				"item": {
 					"name": "Točeno pivo 0,30 l",
-					"price": "16.6015625"
+					"price": "13.28125"
 				},
-				"sum": "16.6015625",
+				"sum": "13.28125",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -69,18 +66,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "16.6015625"
+				"total": "13.28125"
 			},
 			{
 				"i": 2,
 				"quantity": "2",
 				"item": {
 					"name": "Točeno pivo 0,50 l",
-					"price": "19.53125"
+					"price": "15.625"
 				},
-				"sum": "39.06250",
+				"sum": "31.250",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -90,18 +91,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "39.06250"
+				"total": "31.250"
 			},
 			{
 				"i": 3,
 				"quantity": "1",
 				"item": {
 					"name": "Cedevita",
-					"price": "14.6484375"
+					"price": "11.71875"
 				},
-				"sum": "14.6484375",
+				"sum": "11.71875",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -111,18 +116,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "14.6484375"
+				"total": "11.71875"
 			},
 			{
 				"i": 4,
 				"quantity": "1",
 				"item": {
 					"name": "Mineralna voda 0,25 l",
-					"price": "12.6953125"
+					"price": "10.15625"
 				},
-				"sum": "12.6953125",
+				"sum": "10.15625",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -132,18 +141,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "12.6953125"
+				"total": "10.15625"
 			},
 			{
 				"i": 5,
 				"quantity": "1",
 				"item": {
 					"name": "Pizza miješana, velika",
-					"price": "57.00"
+					"price": "50.442478"
 				},
-				"sum": "57.00",
+				"sum": "50.442478",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -155,16 +168,16 @@
 						}
 					}
 				],
-				"total": "57.00"
+				"total": "50.442478"
 			},
 			{
 				"i": 6,
 				"quantity": "1",
 				"item": {
 					"name": "Pizza mare, velika",
-					"price": "60.00"
+					"price": "53.097345"
 				},
-				"sum": "60.00",
+				"sum": "53.097345",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -176,16 +189,16 @@
 						}
 					}
 				],
-				"total": "60.00"
+				"total": "53.097345"
 			},
 			{
 				"i": 7,
 				"quantity": "1",
 				"item": {
 					"name": "Pizza kuće, velika",
-					"price": "60.00"
+					"price": "53.097345"
 				},
-				"sum": "60.00",
+				"sum": "53.097345",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -197,19 +210,7 @@
 						}
 					}
 				],
-				"total": "60.00"
-			}
-		],
-		"charges": [
-			{
-				"i": 1,
-				"reason": "Porez na potrošnju",
-				"base": "66.41",
-				"percent": "3%",
-				"amount": "1.99",
-				"ext": {
-					"hr-fiskal-tax-category": "PP"
-				}
+				"total": "53.097345"
 			}
 		],
 		"payment": {
@@ -223,10 +224,8 @@
 			]
 		},
 		"totals": {
-			"sum": "260.01",
-			"charge": "1.99",
-			"tax_included": "36.96",
-			"total": "225.04",
+			"sum": "223.04",
+			"total": "223.04",
 			"taxes": {
 				"categories": [
 					{
@@ -252,11 +251,22 @@
 							}
 						],
 						"amount": "36.96"
+					},
+					{
+						"code": "PP",
+						"rates": [
+							{
+								"base": "66.41",
+								"percent": "3%",
+								"amount": "1.99"
+							}
+						],
+						"amount": "1.99"
 					}
 				],
-				"sum": "36.96"
+				"sum": "38.96"
 			},
-			"tax": "36.96",
+			"tax": "38.96",
 			"total_with_tax": "262.00",
 			"payable": "262.00",
 			"advance": "262.00",

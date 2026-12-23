@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "fa2f00acb5f28758b63e4eb08fe8a9c906fd3accd029e75f2b9ea5261f895c7d"
+			"val": "230981018a2cd913cc219b2716515e9d287053791848fb4408b05b9e17e6255f"
 		}
 	},
 	"doc": {
@@ -13,16 +13,13 @@
 		"$addons": [
 			"hr-fiskal-b2c-v1"
 		],
-		"uuid": "019a9b10-3a41-7c2e-8f5d-6b7c8d9e0a12",
+		"uuid": "019b3e9c-6d52-7a31-8e4f-1c2d3e4f5a6b",
 		"type": "standard",
 		"series": "SHOP1",
 		"code": "1878",
 		"issue_date": "2026-11-06",
 		"issue_time": "20:27:53",
 		"currency": "EUR",
-		"tax": {
-			"prices_include": "VAT"
-		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
 			"tax_id": {
@@ -56,10 +53,10 @@
 				"i": 1,
 				"quantity": "1",
 				"item": {
-					"name": "Somersby 0,33 l",
-					"price": "4.1015625"
+					"name": "Somersby 0.33l",
+					"price": "3.28125"
 				},
-				"sum": "4.1015625",
+				"sum": "3.28125",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -69,18 +66,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "4.1015625"
+				"total": "3.28125"
 			},
 			{
 				"i": 2,
 				"quantity": "1",
 				"item": {
-					"name": "Točeno pivo 0,5 l",
-					"price": "4.4921875"
+					"name": "Točeno pivo 0.5l",
+					"price": "3.59375"
 				},
-				"sum": "4.4921875",
+				"sum": "3.59375",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -90,18 +91,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "4.4921875"
+				"total": "3.59375"
 			},
 			{
 				"i": 3,
 				"quantity": "1",
 				"item": {
-					"name": "BBQ burger",
-					"price": "12.90"
+					"name": "BBQ BURGER",
+					"price": "11.415929"
 				},
-				"sum": "12.90",
+				"sum": "11.415929",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -113,16 +118,16 @@
 						}
 					}
 				],
-				"total": "12.90"
+				"total": "11.415929"
 			},
 			{
 				"i": 4,
 				"quantity": "1",
 				"item": {
-					"name": "Pašteta",
-					"price": "6.10"
+					"name": "pasteta",
+					"price": "5.39823"
 				},
-				"sum": "6.10",
+				"sum": "5.39823",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -134,16 +139,16 @@
 						}
 					}
 				],
-				"total": "6.10"
+				"total": "5.39823"
 			},
 			{
 				"i": 5,
 				"quantity": "1",
 				"item": {
-					"name": "Kruh s lukom",
-					"price": "4.20"
+					"name": "kruh s lukom",
+					"price": "3.716814"
 				},
-				"sum": "4.20",
+				"sum": "3.716814",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -155,16 +160,16 @@
 						}
 					}
 				],
-				"total": "4.20"
+				"total": "3.716814"
 			},
 			{
 				"i": 6,
 				"quantity": "2",
 				"item": {
-					"name": "Postava stola",
-					"price": "0.50"
+					"name": "postava stola",
+					"price": "0.390625"
 				},
-				"sum": "1.00",
+				"sum": "0.781250",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -174,18 +179,22 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "1.00"
+				"total": "0.781250"
 			},
 			{
 				"i": 7,
 				"quantity": "1",
 				"item": {
 					"name": "Pizza tuna",
-					"price": "12.00"
+					"price": "10.619469"
 				},
-				"sum": "12.00",
+				"sum": "10.619469",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -197,16 +206,16 @@
 						}
 					}
 				],
-				"total": "12.00"
+				"total": "10.619469"
 			},
 			{
 				"i": 8,
 				"quantity": "0.4",
 				"item": {
-					"name": "Bijelo vino 1 l",
-					"price": "19.53125"
+					"name": "Bijelo vino 1l",
+					"price": "15.625"
 				},
-				"sum": "7.81250",
+				"sum": "6.250",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -216,21 +225,13 @@
 						"ext": {
 							"untdid-tax-category": "S"
 						}
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
 					}
 				],
-				"total": "7.81250"
-			}
-		],
-		"charges": [
-			{
-				"i": 1,
-				"reason": "Porez na potrošnju",
-				"base": "13.13",
-				"percent": "3%",
-				"amount": "0.39",
-				"ext": {
-					"hr-fiskal-tax-category": "PP"
-				}
+				"total": "6.250"
 			}
 		],
 		"payment": {
@@ -244,10 +245,8 @@
 			]
 		},
 		"totals": {
-			"sum": "52.61",
-			"charge": "0.39",
-			"tax_included": "7.53",
-			"total": "45.47",
+			"sum": "45.06",
+			"total": "45.06",
 			"taxes": {
 				"categories": [
 					{
@@ -258,7 +257,7 @@
 								"ext": {
 									"untdid-tax-category": "S"
 								},
-								"base": "13.93",
+								"base": "13.91",
 								"percent": "25.0%",
 								"amount": "3.48"
 							},
@@ -273,11 +272,22 @@
 							}
 						],
 						"amount": "7.53"
+					},
+					{
+						"code": "PP",
+						"rates": [
+							{
+								"base": "13.91",
+								"percent": "3%",
+								"amount": "0.42"
+							}
+						],
+						"amount": "0.42"
 					}
 				],
-				"sum": "7.53"
+				"sum": "7.94"
 			},
-			"tax": "7.53",
+			"tax": "7.94",
 			"total_with_tax": "53.00",
 			"payable": "53.00",
 			"advance": "53.00",

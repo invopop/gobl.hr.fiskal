@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "c490643722961b35cdc9fade1f8dcdacd9beb89512052240c9dab42e209396d0"
+			"val": "d7ffed78e9b74054479f646cd43ccc61dc61d572498b8cbc0297b674dd32d280"
 		}
 	},
 	"doc": {
@@ -20,9 +20,6 @@
 		"issue_date": "2026-11-06",
 		"issue_time": "18:42:10",
 		"currency": "EUR",
-		"tax": {
-			"prices_include": "VAT"
-		},
 		"supplier": {
 			"name": "Invopop d.o.o.",
 			"tax_id": {
@@ -57,9 +54,9 @@
 				"quantity": "6",
 				"item": {
 					"name": "Pivo 0,5 l limenka",
-					"price": "1.29"
+					"price": "1.032"
 				},
-				"sum": "7.74",
+				"sum": "6.192",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -71,16 +68,16 @@
 						}
 					}
 				],
-				"total": "7.74"
+				"total": "6.192"
 			},
 			{
 				"i": 2,
 				"quantity": "2",
 				"item": {
 					"name": "Mineralna voda 1,5 l",
-					"price": "0.89"
+					"price": "0.712"
 				},
-				"sum": "1.78",
+				"sum": "1.424",
 				"taxes": [
 					{
 						"cat": "VAT",
@@ -92,7 +89,7 @@
 						}
 					}
 				],
-				"total": "1.78"
+				"total": "1.424"
 			}
 		],
 		"charges": [
@@ -113,9 +110,8 @@
 			]
 		},
 		"totals": {
-			"sum": "9.52",
+			"sum": "7.62",
 			"charge": "0.80",
-			"tax_included": "1.90",
 			"total": "8.42",
 			"taxes": {
 				"categories": [

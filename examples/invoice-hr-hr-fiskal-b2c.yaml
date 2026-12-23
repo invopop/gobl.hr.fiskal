@@ -1,3 +1,5 @@
+# A café receipt with a coffee and a sandwich, at two VAT rates. The prices
+# are without VAT: the menu price / (1 + VAT).
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -7,8 +9,6 @@ code: "1001"
 issue_date: "2026-11-06"
 issue_time: "13:58:10"
 currency: "EUR"
-tax:
-  prices_include: VAT
 
 supplier:
   name: "Invopop d.o.o."
@@ -32,14 +32,14 @@ lines:
   - quantity: 2
     item:
       name: "Kava"
-      price: "2.50"
+      price: "2.00" # 2.50 on the menu, / 1.25
     taxes:
       - cat: VAT
         rate: general
   - quantity: 1
     item:
       name: "Sendvič"
-      price: "5.65"
+      price: "5.00" # 5.65 on the menu, / 1.13
     taxes:
       - cat: VAT
         rate: reduced
