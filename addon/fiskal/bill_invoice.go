@@ -256,6 +256,18 @@ func billInvoiceRules() *rules.Set {
 		rules.Field("type",
 			rules.Assert("18", "invoice type must be standard: corrections are not supported yet", is.In(bill.InvoiceTypeStandard)),
 		),
+		// Prices without taxes have more decimals than the cent: 4.20 with
+		// 25 % VAT and 3 % PP is 3.28125. The currency rule rounds each line to
+		// the cent, so the total can differ from the sum of the menu prices,
+		// which is what the customer paid. The precise rule, GOBL's default when
+		// the invoice names none, rounds only the totals.
+		rules.Field("tax",
+			rules.Field("rounding",
+				rules.AssertIfPresent("46", "invoice tax rounding must be precise, the default: the currency rule rounds each line, so the total can differ from what the customer paid",
+					is.In(tax.RoundingRulePrecise),
+				),
+			),
+		),
 		rules.Field("totals",
 			rules.Assert("19", "invoice total must not be negative: corrections are not supported yet",
 				is.Func("payable not negative", totalsPayableNotNegative),

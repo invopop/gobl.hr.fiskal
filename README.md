@@ -160,18 +160,32 @@ refuses (error 181).
 
 ## Prices
 
-Send prices without taxes: the price the customer sees / (1 + the sum of the
-line's tax rates). GOBL adds the taxes.
+Send prices without taxes. Start from the amount that the customer pays for the
+line, in cents, as the till prints it:
 
-| Line | Menu price | Divide by | `price` |
-|---|---|---|---|
-| Drink with 25 % VAT and 3 % PP | 4.20 | 1.28 | `3.28125` |
-| Food with 13 % VAT | 12.90 | 1.13 | `11.415929` |
+`price` = line amount / quantity / (1 + the sum of the line's tax rates)
+
+GOBL adds the taxes.
+
+| Line | Line amount | Quantity | Divide by | `price` |
+|---|---|---|---|---|
+| Drink at 4.20, with 25 % VAT and 3 % PP | 4.20 | 1 | 1.28 | `3.28125` |
+| Food at 12.90, with 13 % VAT | 12.90 | 1 | 1.13 | `11.415929` |
+| Sweets at 1.00 per kg, with 25 % VAT | 0.33 | 0.333 | 1.25 | `0.792793` |
+
+Do not start from the menu price when the quantity has decimals. The till
+rounds 0.333 × 1.00 to 0.33, but GOBL does not round the line. Three such lines
+cost 0.99 at the till, and a `price` of 1.00 / 1.25 gives a total of 1.00.
+
+Before you send the invoice, check that `totals.payable` is what the customer
+paid.
 
 Give each price six decimals, or fewer when the division ends sooner. With
-two decimals, the total often differs from the sum of the menu prices by a
-cent or more. GOBL's default rounding rule, `precise`, keeps those decimals
-until the totals. 
+two decimals, the total often differs from what the customer paid by a cent
+or more. GOBL's default rounding rule, `precise`, keeps those decimals
+until the totals. The other rule, `currency`, rounds each line to the cent,
+so rule 46 refuses it.
+
 CIS receives each base and tax rounded to the cent, so their sum can differ
 from the total by a cent: the `pp-restaurant` example adds up to 53.01, with a
 total of 53.00. CIS check v166 allows 0.01. A larger difference is rare with

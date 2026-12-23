@@ -104,9 +104,15 @@ func newAddon() *tax.AddonDef {
 				the hr regime's PP category and the rate as its percent; GOBL
 				works out its base from those lines. PP is not part of the VAT
 				base, and has the same base as VAT, so a menu price that includes
-				both is the net price x (1 + VAT + PP). Send the net price, with
-				six decimals: GOBL adds both taxes, and with its default
-				rounding rule, precise, the total is the sum of the menu prices.
+				both is the net price x (1 + VAT + PP).
+
+				Send net prices, with six decimals, and GOBL adds the taxes. The
+				net price is the amount the customer pays for the line, in cents,
+				/ quantity / (1 + the line's tax rates). With GOBL's default
+				rounding rule, precise, the total is then the sum of those
+				amounts. The menu price is not enough when the quantity has
+				decimals, as the till rounds the line: 0.333 kg at 1.00 cost
+				0.33.
 
 				A fee that is not a tax, such as the deposit on a bottle or can
 				(povratna naknada), is a charge without taxes. CIS receives it by its name, the charge's
@@ -134,7 +140,8 @@ func newAddon() *tax.AddonDef {
 				gaps, Art. 9(2) of the Fiscalization Act). Credit notes and other
 				corrections, negative totals, taxes other than VAT and PP (such
 				as a fee with the key tax), and reverse charge are not supported
-				yet. A rounding amount and a discount,
+				yet. The currency rounding rule is refused, as it rounds each
+				line and can change the total. A rounding amount and a discount,
 				line or taxed charge without VAT are never accepted: CIS has no
 				entry for them, or checks that the total is the sum of the tax
 				breakdowns and fees. A line with no VAT to charge uses
