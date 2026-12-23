@@ -154,6 +154,9 @@ func TestConsumptionTaxRules(t *testing.T) {
 		{"PP alone, without VAT", func(inv *bill.Invoice) {
 			inv.Lines[0].Taxes = tax.Set{{Category: hr.TaxCategoryPP, Percent: &threePercent}}
 		}, faultCode("23")},
+		{"a charge with PP alone, without VAT", func(inv *bill.Invoice) {
+			inv.Charges = []*bill.Charge{{Amount: num.MakeAmount(1000, 2), Reason: "Glazba uživo", Taxes: tax.Set{{Category: hr.TaxCategoryPP, Percent: &threePercent}}}} // live music
+		}, faultCode("45")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

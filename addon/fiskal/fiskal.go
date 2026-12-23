@@ -134,8 +134,8 @@ func newAddon() *tax.AddonDef {
 				gaps, Art. 9(2) of the Fiscalization Act). Credit notes and other
 				corrections, negative totals, taxes other than VAT and PP (such
 				as a fee with the key tax), and reverse charge are not supported
-				yet. A rounding amount and a discount
-				or line without VAT are never accepted: CIS has no
+				yet. A rounding amount and a discount,
+				line or taxed charge without VAT are never accepted: CIS has no
 				entry for them, or checks that the total is the sum of the tax
 				breakdowns and fees. A line with no VAT to charge uses
 				the VAT key exempt or outside-scope. A VAT rate other than 0, 5,

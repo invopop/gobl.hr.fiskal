@@ -269,8 +269,8 @@ the total is the menu's 8.00.
 The examples `pp-bar`, `pp-pizzeria` and `pp-restaurant` come from real
 receipts, and give the totals of those receipts.
 
-PP needs a percent from 0 to 3 %, with at most two decimals. Its line or
-discount still needs VAT.
+PP needs a percent from 0 to 3 %, with at most two decimals. Its line,
+discount or charge still needs VAT.
 
 A charge without taxes is a fee
 (`Naknade`), such as a bottle deposit (*povratna naknada*). It needs a
