@@ -160,11 +160,11 @@ func inEuros(inv *bill.Invoice) (*bill.Invoice, error) {
 }
 
 // GOBL's ConvertInto converts the amount of a charge or discount but not
-// its base, and then works out a percent's amount again from the base. A
-// consumption tax charge always has a base, so without these its amount,
-// and the base CIS receives, would stay in the invoice's currency.
-// invopop/gobl#1054 fixes ConvertInto; drop these once a GOBL release has
-// it.
+// its base, and then works out a percent's amount again from the base.
+// Without these, the amount of a charge or discount with a percent and a
+// base would stay in the invoice's currency, and CIS would receive a wrong
+// VAT base and total. invopop/gobl#1054 fixes ConvertInto; drop these once
+// a GOBL release has it.
 
 // chargeBasesInto provides copies of the charges with their bases in the
 // exchange rate's currency, as GOBL converts an amount.

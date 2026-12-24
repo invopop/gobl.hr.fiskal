@@ -505,6 +505,27 @@ func TestDiscountBaseInAnotherCurrency(t *testing.T) {
 	assert.Equal(t, "79.80", r.Total)
 }
 
+// A charge given as a percent of a base of its own is converted the same way.
+func TestChargeBaseInAnotherCurrency(t *testing.T) {
+	inv := loadExample(t, "business-buyer-card.json").Extract().(*bill.Invoice)
+	inv.Currency = "USD"
+	inv.ExchangeRates = []*currency.ExchangeRate{{From: "USD", To: "EUR", Amount: num.MakeAmount(8, 1)}}
+	inv.Charges = []*bill.Charge{{
+		Reason:  "Service",
+		Base:    num.NewAmount(5000, 2),
+		Percent: num.NewPercentage(10, 2),
+		Taxes:   inv.Lines[0].Taxes,
+	}}
+	require.NoError(t, inv.Calculate())
+	require.NoError(t, rules.Validate(inv))
+	r, err := FromInvoice(inv, testKey(t))
+	require.NoError(t, err)
+	// USD 100.00 + 10 % of USD 50.00 is USD 105.00, EUR 84.00.
+	assert.Equal(t, []*Tax{{Rate: "5.00", Base: "84.00", Amount: "4.20"}}, r.VAT)
+	assert.Equal(t, "88.20", r.Total)
+	assert.Equal(t, "50.00", inv.Charges[0].Base.String(), "the caller's charge keeps its base")
+}
+
 func TestBuyerOIBNotWithTransfer(t *testing.T) {
 	inv := loadExample(t, "business-buyer-card.json").Extract().(*bill.Invoice)
 	inv.Payment.Instructions.Key = pay.MeansKeyCreditTransfer

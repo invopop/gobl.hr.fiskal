@@ -410,8 +410,8 @@ func chargeHasTaxes(val any) bool {
 }
 
 // taxesHaveVAT is true when the set has a VAT combo. With no VAT, the
-// amount is in the total but in no VAT breakdown, and CIS refuses the
-// invoice (check v166).
+// amount is in the total but in no VAT breakdown, which breaks CIS's check
+// v166. CIS fiscalizes the invoice anyway and does not report the problem.
 func taxesHaveVAT(val any) bool {
 	ts, ok := val.(tax.Set)
 	return ok && ts.Get(tax.CategoryVAT) != nil
