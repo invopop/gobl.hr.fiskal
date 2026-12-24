@@ -100,20 +100,22 @@ func newAddon() *tax.AddonDef {
 
 				A drink served by a catering business also pays the consumption
 				tax (porez na potrošnju, PP), at the municipality's rate, from 0
-				to 3 %. PP is a charge on the whole invoice, with no taxes, the
-				hr-fiskal-tax-category extension set to PP, the rate as its
-				percent and the drinks' amount without VAT as its base; GOBL
-				works out its amount. PP is not part of the VAT base, and has the
-				same base as VAT, so a menu price that includes both is the net
-				price x (1 + VAT + PP). With prices_include VAT, a drink's price
-				must include VAT only: for a menu price, menu price x (1 + VAT) /
-				(1 + VAT + PP), such as 30.00 x 1.25 / 1.28. The rules refuse PP
-				as a tax of a line, discount or charge, and allow one PP charge
-				for each rate.
+				to 3 %. PP is a tax on each line that pays it, next to VAT, with
+				the hr regime's PP category and the rate as its percent; GOBL
+				works out its base from those lines. PP is not part of the VAT
+				base, and has the same base as VAT, so a menu price that includes
+				both is the net price x (1 + VAT + PP).
+
+				Send net prices, with six decimals, and GOBL adds the taxes. The
+				net price is the amount the customer pays for the line, in cents,
+				/ quantity / (1 + the line's tax rates). With GOBL's default
+				rounding rule, precise, the total is then the sum of those
+				amounts. The menu price is not enough when the quantity has
+				decimals, as the till rounds the line: 0.333 kg at 1.00 cost
+				0.33.
 
 				A fee that is not a tax, such as the deposit on a bottle or can
-				(povratna naknada), is a charge without taxes and without
-				hr-fiskal-tax-category. CIS receives it by its name, the charge's
+				(povratna naknada), is a charge without taxes. CIS receives it by its name, the charge's
 				reason, and its amount.
 
 				CIS receives the amounts in euros. An invoice in another currency
@@ -138,10 +140,11 @@ func newAddon() *tax.AddonDef {
 				gaps, Art. 9(2) of the Fiscalization Act). Credit notes and other
 				corrections, negative totals, taxes other than VAT and PP (such
 				as a fee with the key tax), and reverse charge are not supported
-				yet. A rounding amount, a discount without VAT and a
-				line without VAT are never accepted: the invoice request has no
-				element for them, and CIS checks that the total is the sum of
-				the tax breakdowns and fees. A line with no VAT to charge uses
+				yet. The currency rounding rule is refused, as it rounds each
+				line and can change the total. A rounding amount and a discount,
+				line or taxed charge without VAT are never accepted: CIS has no
+				entry for them, or checks that the total is the sum of the tax
+				breakdowns and fees. A line with no VAT to charge uses
 				the VAT key exempt or outside-scope. A VAT rate other than 0, 5,
 				13 or 25 %, and a PP rate outside 0 to 3 %, are refused too, as
 				CIS refuses them.

@@ -32,3 +32,5 @@ require (
 	golang.org/x/text v0.38.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/invopop/gobl => github.com/afcapel/gobl v0.0.0-20261223122017-07d187c05bc8

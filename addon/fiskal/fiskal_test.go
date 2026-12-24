@@ -1,6 +1,7 @@
 package fiskal_test
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -370,6 +371,57 @@ func TestRounding(t *testing.T) {
 	faults := rules.Validate(inv)
 	require.Error(t, faults)
 	assert.True(t, faults.HasCode(faultCode("20")), "got %s", faults)
+}
+
+// Three beers at 4.60 on the menu, 3.59375 without taxes. The precise rule
+// keeps the decimals of each line until the totals, so the total is the sum
+// of the menu prices, 13.80. The currency rule rounds each line first and
+// gives 13.78, so rule 46 refuses it.
+func TestRoundingRule(t *testing.T) {
+	threeBeers := func(rule cbc.Key) *bill.Invoice {
+		inv := testInvoice()
+		inv.Tax.Rounding = rule
+		inv.Lines = nil
+		for range 3 {
+			l := drinkLine(1, "3.59375") // 4.60 / 1.28
+			l.Taxes = vatAndPP(threePercent)
+			inv.Lines = append(inv.Lines, l)
+		}
+		return inv
+	}
+	for _, rule := range []cbc.Key{cbc.KeyEmpty, tax.RoundingRulePrecise} {
+		t.Run("accepts "+strconv.Quote(rule.String()), func(t *testing.T) {
+			inv := threeBeers(rule)
+			require.NoError(t, inv.Calculate())
+			require.NoError(t, rules.Validate(inv))
+			assert.Equal(t, "13.80", inv.Totals.Payable.String())
+		})
+	}
+	t.Run("refuses currency", func(t *testing.T) {
+		inv := threeBeers(tax.RoundingRuleCurrency)
+		assertFault(t, inv, faultCode("46"))
+		assert.Equal(t, "13.78", inv.Totals.Payable.String())
+	})
+}
+
+// Three lines of 0.333 kg at 1.00 cost 0.99, as the till rounds each line to
+// 0.33. A net price taken from that amount gives the same total. One taken
+// from the menu price does not, as GOBL does not round the line.
+func TestNetPriceOfFractionalQuantity(t *testing.T) {
+	payable := func(price string) string {
+		inv := testInvoice()
+		inv.Lines = nil
+		for range 3 {
+			l := drinkLine(1, price)
+			l.Quantity = num.MakeAmount(333, 3)
+			inv.Lines = append(inv.Lines, l)
+		}
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+		return inv.Totals.Payable.String()
+	}
+	assert.Equal(t, "0.99", payable("0.792793"), "0.33 / 0.333 / 1.25")
+	assert.Equal(t, "1.00", payable("0.80"), "1.00 / 1.25")
 }
 
 func TestTaxComboRules(t *testing.T) {

@@ -160,11 +160,11 @@ func inEuros(inv *bill.Invoice) (*bill.Invoice, error) {
 }
 
 // GOBL's ConvertInto converts the amount of a charge or discount but not
-// its base, and then works out a percent's amount again from the base. A
-// consumption tax charge always has a base, so without these its amount,
-// and the base CIS receives, would stay in the invoice's currency.
-// invopop/gobl#1054 fixes ConvertInto; drop these once a GOBL release has
-// it.
+// its base, and then works out a percent's amount again from the base.
+// Without these, the amount of a charge or discount with a percent and a
+// base would stay in the invoice's currency, and CIS would receive a wrong
+// VAT base and total. invopop/gobl#1054 fixes ConvertInto; drop these once
+// a GOBL release has it.
 
 // chargeBasesInto provides copies of the charges with their bases in the
 // exchange rate's currency, as GOBL converts an amount.
@@ -233,18 +233,18 @@ func number(inv *bill.Invoice) *Number {
 	}
 }
 
-// addConsumptionTax adds the consumption tax charges (Pnp), each as one
-// entry with its rate, base and amount. The addon rules give each one a
-// percent and a base, and allow one for each rate. PP is not part of the
-// VAT base, so the charges are in no VAT breakdown. An issuer outside the
-// VAT system pays PP too, so dropVATBreakdown keeps them.
+// addConsumptionTax adds the consumption tax (Pnp): one entry for each PP
+// rate in the tax totals, with its rate, base and amount. The addon rules
+// give each PP a percent. PP is not part of the VAT base, so it is in no VAT
+// breakdown. An issuer outside the VAT system pays PP too, so
+// dropVATBreakdown keeps it.
 func addConsumptionTax(r *Invoice, inv *bill.Invoice) {
-	for _, c := range inv.Charges {
-		if fiskal.IsConsumptionTax(c) {
+	if pp := inv.Totals.Taxes.Category(hr.TaxCategoryPP); pp != nil {
+		for _, rate := range pp.Rates {
 			r.ConsumptionTax = append(r.ConsumptionTax, &Tax{
-				Rate:   percent(*c.Percent),
-				Base:   amount(*c.Base),
-				Amount: amount(c.Amount),
+				Rate:   percent(*rate.Percent),
+				Base:   amount(rate.Base),
+				Amount: amount(rate.Amount),
 			})
 		}
 	}

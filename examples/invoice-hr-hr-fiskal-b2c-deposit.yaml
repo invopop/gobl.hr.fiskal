@@ -2,6 +2,7 @@
 # naknada, 0.10 EUR per bottle or can since 2025). The deposit is not a tax
 # and has no VAT: it is a charge without taxes, which CIS receives as a fee
 # (Naknada), by its name and amount.
+# The prices of the drinks are without VAT: the shelf price / 1.25.
 $schema: "https://gobl.org/draft-0/bill/invoice"
 $regime: "HR"
 $addons: ["hr-fiskal-b2c-v1"]
@@ -11,8 +12,6 @@ code: "2210"
 issue_date: "2026-11-06"
 issue_time: "18:42:10"
 currency: "EUR"
-tax:
-  prices_include: VAT
 
 supplier:
   name: "Invopop d.o.o."
@@ -37,7 +36,7 @@ lines:
   - quantity: 6
     item:
       name: "Pivo 0,5 l limenka"
-      price: "1.29"
+      price: "1.032" # 1.29 / 1.25
     taxes:
       - cat: VAT
         rate: general
@@ -46,7 +45,7 @@ lines:
   - quantity: 2
     item:
       name: "Mineralna voda 1,5 l"
-      price: "0.89"
+      price: "0.712" # 0.89 / 1.25
     taxes:
       - cat: VAT
         rate: general

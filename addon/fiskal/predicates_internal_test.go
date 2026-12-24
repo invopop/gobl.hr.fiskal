@@ -11,9 +11,8 @@ import (
 // another type. A predicate never passes a value it can't check.
 func TestPredicatesNegativeByDefault(t *testing.T) {
 	predicates := map[string]func(any) bool{
-		"chargeIsConsumptionTax":      chargeIsConsumptionTax,
+		"chargeHasTaxes":              chargeHasTaxes,
 		"chargeIsFee":                 chargeIsFee,
-		"chargesHaveOnePPPerRate":     chargesHaveOnePPPerRate,
 		"hasExemptVAT":                hasExemptVAT,
 		"hasPaymentMethod":            hasPaymentMethod,
 		"identitiesHaveOIB":           identitiesHaveOIB,
@@ -22,7 +21,6 @@ func TestPredicatesNegativeByDefault(t *testing.T) {
 		"partyHasCroatianTaxID":       partyHasCroatianTaxID,
 		"peopleHaveOneOperator":       peopleHaveOneOperator,
 		"percentAllowed":              percentAllowed,
-		"ppBasePositive":              ppBasePositive,
 		"ppPercentAllowed":            ppPercentAllowed,
 		"seriesMatchesScope":          seriesMatchesScope,
 		"supplierNotRegisteredForVAT": supplierNotRegisteredForVAT,
